@@ -38,13 +38,14 @@ on case-insensitive file systems.
 
 ## Text files
 
-Files are UTF-8. Both LF and CRLF line endings are valid, and the app keeps the ones a file uses.
+Files are UTF-8. Both LF and CRLF line endings are valid, and the app keeps the ones a file uses. A
+leading byte order mark is accepted and kept.
 
 ### Frontmatter
 
 `SECTION.md` and every detail doc start with YAML frontmatter:
 
-- The first line of the file is `---`.
+- The first line of the file is `---`. Trailing whitespace on this line and the closing one is ignored.
 - The frontmatter ends at the next line that is `---`.
 - Between them is one YAML mapping with no duplicate keys.
 - Everything after the closing line is the body, in Markdown.
@@ -148,6 +149,11 @@ Values are written on one line: every run of whitespace, including line breaks, 
 space. In titles, `\`, `[` and `]` are escaped with a backslash. If a title is missing, the id or doc
 name takes its place. If a summary is missing, the line ends before the colon.
 
+Folders and files whose names break the [naming rules](#names) are left out of both blocks, and so are
+section folders without a `SECTION.md`.
+
+Blank lines and trailing whitespace between the markers don't make a block out of date.
+
 ### Section index
 
 One line per section, sorted by id:
@@ -227,10 +233,13 @@ None of these stop the rest of the folder from loading. Each is reported on the 
 Files and folders whose names break the naming rules are listed with a warning, but the app can't
 open or change them.
 
-## Renaming
+## Renaming and deleting
 
 Renaming a section changes its folder name, its `id`, every `links` entry in other sections that
 points to it, its key in `.layout.json`, and the section index. Renaming a detail doc changes its file
 name and the docs block; its `title` stays as it is.
 
 Paths written by hand in Markdown bodies are not updated by a rename.
+
+Deleting a section deletes its whole folder. Links to it in other sections stay in their files and are
+reported as problems until someone removes or redirects them.
