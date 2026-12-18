@@ -111,6 +111,8 @@ fn reads_a_valid_brain() {
     let file = p.brain.read_file(&doc("auth", "tokens")).unwrap();
     assert_eq!(file.body, "\nSee `src/token.rs`.\n");
     assert!(file.content.starts_with("---\ntitle: Tokens"));
+    assert_eq!(file.title.as_deref(), Some("Tokens"));
+    assert_eq!(file.summary.as_deref(), Some("How tokens work."));
 }
 
 #[test]

@@ -52,6 +52,9 @@ pub struct FileView {
     pub content: String,
     /// The part to render as Markdown.
     pub body: String,
+    /// From the frontmatter. `None` if missing, not text, or in BRAIN.md.
+    pub title: Option<String>,
+    pub summary: Option<String>,
 }
 
 #[derive(Debug)]
@@ -232,11 +235,22 @@ impl Brain {
 
     pub fn read_file(&self, file: &FileRef) -> Result<FileView> {
         let content = self.read_text(file)?;
-        let body = match file {
-            FileRef::Brain => content.clone(),
-            _ => frontmatter::body_of(&content).to_string(),
-        };
-        Ok(FileView { content, body })
+        if *file == FileRef::Brain {
+            return Ok(FileView {
+                body: content.clone(),
+                content,
+                title: None,
+                summary: None,
+            });
+        }
+        let fields = frontmatter::parse(&content).unwrap_or_default();
+        let text = |key| fields.get(key).and_then(Value::as_str).map(str::to_string);
+        Ok(FileView {
+            body: frontmatter::body_of(&content).to_string(),
+            title: text("title"),
+            summary: text("summary"),
+            content,
+        })
     }
 
     fn read_text(&self, file: &FileRef) -> Result<String> {
