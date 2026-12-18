@@ -119,7 +119,9 @@ pub fn open_recent(
     path: PathBuf,
 ) -> Result<ProjectView> {
     if !recents::load(&config_dir(&app)?).contains(&path) {
-        return Err(Error::Invalid("This project is not on the recent list".into()));
+        return Err(Error::Invalid(
+            "This project is not on the recent list".into(),
+        ));
     }
     open(&app, &state, path)
 }
