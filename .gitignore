@@ -1,0 +1,8 @@
+node_modules
+dist
+target
+*.local
+*.log
+.DS_Store
+.idea
+.vscode
