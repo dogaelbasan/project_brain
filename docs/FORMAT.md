@@ -1,0 +1,236 @@
+# The project_brain format
+
+This document defines the `project_brain/` folder, version 1. The Rust parser in
+`crates/brain-core` implements exactly what is written here. `BRAIN_SETUP.md` carries its own
+copy of these rules because it travels alone. If you change one of the three, change all of them.
+
+The files on disk are the only source of truth.
+
+## Folder layout
+
+```
+project_brain/
+  BRAIN.md                  entry point for agents
+  .layout.json              node positions, owned by the app; agents ignore it
+  sections/
+    <section-id>/
+      SECTION.md            section overview
+      <doc-name>.md         detail doc, zero or more
+```
+
+- `project_brain/` sits in the root of the project it describes.
+- Every folder directly inside `sections/` is a section. Every `.md` file directly inside a section
+  folder, other than `SECTION.md`, is a detail doc. Anything else, including nested folders, is
+  ignored.
+- Symbolic links inside `project_brain/` are not followed.
+
+## Names
+
+Section ids and doc names (the file name without `.md`) follow the same rules:
+
+- kebab-case: lowercase ASCII letters and digits in groups joined by single hyphens
+  (`^[a-z0-9]+(-[a-z0-9]+)*$`);
+- 1 to 64 characters;
+- not a Windows device name: `con`, `prn`, `aux`, `nul`, `com1` to `com9`, `lpt1` to `lpt9`.
+
+`section` is also not allowed as a doc name, because `section.md` and `SECTION.md` are the same file
+on case-insensitive file systems.
+
+## Text files
+
+Files are UTF-8. Both LF and CRLF line endings are valid, and the app keeps the ones a file uses.
+
+### Frontmatter
+
+`SECTION.md` and every detail doc start with YAML frontmatter:
+
+- The first line of the file is `---`.
+- The frontmatter ends at the next line that is `---`.
+- Between them is one YAML mapping with no duplicate keys.
+- Everything after the closing line is the body, in Markdown.
+
+Unknown keys are allowed. The app keeps them, along with comments and key order.
+
+`BRAIN.md` has no frontmatter.
+
+## SECTION.md
+
+| Key       | Required | Value                                                          |
+| --------- | -------- | -------------------------------------------------------------- |
+| `id`      | yes      | The section id. Equals the folder name.                        |
+| `title`   | yes      | Non-empty string.                                              |
+| `summary` | yes      | Non-empty string: one sentence.                                |
+| `links`   | no       | List of links to other sections. Missing and empty mean none.  |
+
+The folder name is the identity of a section. If `id` differs from it, that is a problem to fix in
+the file; links still resolve against the folder name.
+
+The body says what the section covers and contains the generated [docs block](#docs-block).
+
+```markdown
+---
+id: auth
+title: Authentication
+summary: Signs users in and issues the session tokens every other section relies on.
+links:
+  - to: database
+    label: reads users
+  - to: http-api
+---
+
+Covers password sign-in, session creation and session expiry.
+
+<!-- brain:docs:start -->
+- [Session lifecycle](session-lifecycle.md): How sessions are created, refreshed and expired.
+<!-- brain:docs:end -->
+```
+
+### Links
+
+Each entry in `links` has:
+
+| Key     | Required | Value                                   |
+| ------- | -------- | --------------------------------------- |
+| `to`    | yes      | The id of another existing section.     |
+| `label` | no       | Short text describing the relationship. |
+
+- Links are directed and are stored only in the frontmatter of the section they start from. Never add
+  a mirrored entry to the target.
+- A section links to a given target at most once and never to itself.
+
+## Detail docs
+
+| Key       | Required | Value                           |
+| --------- | -------- | ------------------------------- |
+| `title`   | yes      | Non-empty string.               |
+| `summary` | yes      | Non-empty string: one sentence. |
+
+The body holds the details and references real file paths in the project, written relative to the
+project root.
+
+```markdown
+---
+title: Session lifecycle
+summary: How sessions are created, refreshed and expired.
+---
+
+Sessions are created in `src/auth/session.ts` ...
+```
+
+## BRAIN.md
+
+The entry point. It contains, in this order by convention:
+
+1. a short overview of the project;
+2. instructions for agents: read this file first, pick sections by their summary, follow links;
+3. the generated [section index](#section-index).
+
+## Generated blocks
+
+Two lists are generated from frontmatter. Each sits between a pair of markers:
+
+| Block         | File         | Start marker                 | End marker                 |
+| ------------- | ------------ | ---------------------------- | -------------------------- |
+| Section index | `BRAIN.md`   | `<!-- brain:index:start -->` | `<!-- brain:index:end -->` |
+| Docs block    | `SECTION.md` | `<!-- brain:docs:start -->`  | `<!-- brain:docs:end -->`  |
+
+A line counts as a marker when the marker is the only thing on it, ignoring surrounding whitespace.
+This holds even inside a fenced code block, so never put a marker on a line of its own anywhere else
+in the same file.
+
+A file's markers are **valid** when it has exactly one start marker followed by exactly one end
+marker. Both markers are required, even when the list is empty.
+
+The lines between the markers belong to the generator and may be replaced at any time. Everything
+outside them is never touched by it.
+
+Values are written on one line: every run of whitespace, including line breaks, becomes a single
+space. In titles, `\`, `[` and `]` are escaped with a backslash. If a title is missing, the id or doc
+name takes its place. If a summary is missing, the line ends before the colon.
+
+### Section index
+
+One line per section, sorted by id:
+
+```markdown
+<!-- brain:index:start -->
+- `auth` [Authentication](sections/auth/SECTION.md): Signs users in and issues the session tokens every other section relies on.
+- `database` [Database](sections/database/SECTION.md): Stores users and orders in PostgreSQL.
+<!-- brain:index:end -->
+```
+
+With no sections, the only line is `_No sections yet._`.
+
+### Docs block
+
+One line per detail doc in the section, sorted by doc name:
+
+```markdown
+<!-- brain:docs:start -->
+- [Session lifecycle](session-lifecycle.md): How sessions are created, refreshed and expired.
+<!-- brain:docs:end -->
+```
+
+With no detail docs, the only line is `_No detail docs yet._`.
+
+### When the app regenerates a block
+
+- The section index: when a section is created, renamed or deleted in the app, or its title or
+  summary is edited there.
+- A docs block: when a doc in that section is created, renamed or deleted in the app, or its title or
+  summary is edited there.
+
+This happens only if the markers are valid. If the file is missing, the markers are not valid, or the
+block is out of date when the project is read, the app shows a warning and a **Repair** button. It
+never repairs a block on its own. Repair does the following:
+
+- `BRAIN.md` is missing: create it with a short starter text and the index.
+- The markers are valid but the block is out of date: replace the lines between the markers.
+- The markers are missing: append a new block at the end of the file.
+- The markers are broken in another way: remove the marker lines, and only those, then append a new
+  block at the end of the file. Old generated lines may stay behind as normal text, to be deleted by
+  hand.
+
+## .layout.json
+
+Node positions for the app's diagram, keyed by section id:
+
+```json
+{
+  "version": 1,
+  "positions": {
+    "auth": { "x": 120, "y": 40 }
+  }
+}
+```
+
+Agents neither read nor write this file. Sections without a position are laid out automatically. If
+the file can't be read as described here, the app shows a warning, lays everything out
+automatically, and replaces the file the next time a node is moved.
+
+## Validation
+
+None of these stop the rest of the folder from loading. Each is reported on the item it affects.
+
+| Item         | Problem                                                                        |
+| ------------ | ------------------------------------------------------------------------------ |
+| `BRAIN.md`   | missing or unreadable; index markers not valid; index out of date              |
+| Section      | folder name breaks the naming rules; `SECTION.md` missing or unreadable        |
+| Section      | frontmatter missing or malformed; `id`, `title` or `summary` missing or not a non-empty string; `id` differs from the folder name |
+| Section      | docs markers not valid; docs block out of date                                 |
+| Link         | `links` is not a list; an entry has no `to`; `label` is not a string           |
+| Link         | target does not exist; target is the section itself; target is linked twice    |
+| Detail doc   | file name breaks the naming rules; file unreadable                             |
+| Detail doc   | frontmatter missing or malformed; `title` or `summary` missing or not a non-empty string |
+| `.layout.json` | not readable as described above                                              |
+
+Files and folders whose names break the naming rules are listed with a warning, but the app can't
+open or change them.
+
+## Renaming
+
+Renaming a section changes its folder name, its `id`, every `links` entry in other sections that
+points to it, its key in `.layout.json`, and the section index. Renaming a detail doc changes its file
+name and the docs block; its `title` stays as it is.
+
+Paths written by hand in Markdown bodies are not updated by a rename.
