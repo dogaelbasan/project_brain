@@ -50,12 +50,13 @@ tricky algorithm, a list of endpoints. A section that fits in its `SECTION.md` n
 
 Rules for the content:
 
-- **Verified only.** Write what you have seen in the code. Leave out guesses. If something important
-  is unclear, say that it is unclear.
+- **Verified only.** Write what you have seen in the code. Leave out guesses. If you conclude something
+  important from the code without seeing it stated, say so. If something important is unclear, or only a
+  README claims it, say that too.
 - **Real paths.** Reference the files you describe, relative to the project root, like
-  `src/auth/session.ts`. Check that each one exists. If you mention a file that only exists after a
-  build or at run time, say so. Name functions and types instead of line numbers, which go out of date
-  quickly.
+  `src/auth/session.ts`. Check that each one exists. If you mention a file that isn't there, because a
+  build or the running program creates it or because this copy of the project leaves it out, say so.
+  Name functions and types instead of line numbers, which go out of date quickly.
 - **No secrets.** Never copy passwords, keys, tokens, connection strings or personal data, even from
   example files. Name the variable (`DATABASE_URL`) and never its value.
 - **Small files.** Each file must make sense when read on its own, and should stay under about 150
@@ -83,7 +84,8 @@ Check every point against the files on disk, and fix what fails:
 - [ ] The docs block in every `SECTION.md` has exactly one line per detail doc, sorted by doc name, with
       the same titles and summaries as the docs.
 - [ ] Every marker pair is present exactly once, also around empty lists.
-- [ ] Every project path you mention exists, or is described as created by a build or at run time.
+- [ ] Every project path you mention exists, or the text says why it doesn't. A script can list the
+      candidates, but judge them yourself: not everything with a slash is a path.
 - [ ] There are no secrets or personal data in any file.
 
 If you can run scripts, check the mechanical points with a throwaway script instead of by eye. Keep it in
@@ -195,6 +197,8 @@ summary: "How sessions are created, refreshed and expired."
 ```
 
 ### BRAIN.md
+
+Replace the parts in angle brackets and the example entries. Copy the rest as it is.
 
 ```markdown
 # <Project name>
