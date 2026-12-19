@@ -456,6 +456,26 @@ fn a_missing_brain_file_is_only_created_by_repair() {
     p.assert_clean();
 }
 
+#[test]
+fn lists_written_by_the_rules_in_the_setup_prompt_are_current() {
+    let p = Project::new();
+    for name in ["logger", "log2", "log", "log-rotation"] {
+        p.write(
+            &format!("sections/db/{name}.md"),
+            "---\ntitle: \"A \\\"b\\\" [c]\"\nsummary: \"1:  x \\\\ y:\"\n---\n",
+        );
+    }
+    let list: String = ["log", "log-rotation", "log2", "logger"]
+        .map(|name| format!("- [A \"b\" \\[c\\]]({name}.md): 1: x \\ y:\n"))
+        .concat();
+    let text = p.read("sections/db/SECTION.md");
+    p.write(
+        "sections/db/SECTION.md",
+        &text.replace("_No detail docs yet._\n", &list),
+    );
+    p.assert_clean();
+}
+
 // ---- Sections and docs ----
 
 #[test]

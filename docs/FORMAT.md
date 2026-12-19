@@ -52,6 +52,9 @@ leading byte order mark is accepted and kept.
 
 Unknown keys are allowed. The app keeps them, along with comments and key order.
 
+Every value described below, including `id` and `to`, must be a YAML string. Values that YAML reads as
+something else, such as `404`, `true` or `null`, need quotes.
+
 `BRAIN.md` has no frontmatter.
 
 ## SECTION.md
@@ -124,7 +127,8 @@ The entry point. It contains, in this order by convention:
 
 1. a short overview of the project;
 2. instructions for agents: read this file first, pick sections by their summary, follow links;
-3. the generated [section index](#section-index).
+3. the generated [section index](#section-index);
+4. short rules for agents that change these files.
 
 ## Generated blocks
 
@@ -144,6 +148,8 @@ marker. Both markers are required, even when the list is empty.
 
 The lines between the markers belong to the generator and may be replaced at any time. Everything
 outside them is never touched by it.
+
+Both blocks are sorted by name, without `.md`, in byte order: `log`, `log-rotation`, `log2`, `logger`.
 
 Values are written on one line: every run of whitespace, including line breaks, becomes a single
 space. In titles, `\`, `[` and `]` are escaped with a backslash. If a title is missing, the id or doc
@@ -241,5 +247,5 @@ name and the docs block; its `title` stays as it is.
 
 Paths written by hand in Markdown bodies are not updated by a rename.
 
-Deleting a section deletes its whole folder. Links to it in other sections stay in their files and are
+Deleting a section deletes its whole folder and its key in `.layout.json`. Links to it in other sections stay in their files and are
 reported as problems until someone removes or redirects them.

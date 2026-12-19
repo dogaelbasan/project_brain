@@ -6,7 +6,7 @@ Later agents will read `BRAIN.md` first, then open only the files they need.
 
 Work through the steps in order. This file contains the complete format, so you need nothing else.
 
-- Write only inside `project_brain/`. The one exception is the pointer in step 5.
+- In the project, write only inside `project_brain/`. The one exception is the pointer in step 5.
 - If `project_brain/` already exists, update it: correct what is wrong, add what is missing, and keep
   text that is still true.
 - Leave `project_brain/.layout.json` alone if it exists. It belongs to the project_brain app.
@@ -37,7 +37,8 @@ A section covers one responsibility, such as "authentication", "payments" or "bu
 
 Then decide the links. Section A links to section B if understanding or changing A requires knowing
 about B: A calls it, reads its data, or is configured by it. Skip links that are merely true but
-wouldn't help anyone. Give each link a short label, such as "reads users" or "sends events to".
+wouldn't help anyone. Link both ways only if each side really needs the other. Give each link a short
+label, such as "reads users" or "sends events to".
 
 ## Step 3: Write the files
 
@@ -52,14 +53,15 @@ Rules for the content:
 - **Verified only.** Write what you have seen in the code. Leave out guesses. If something important
   is unclear, say that it is unclear.
 - **Real paths.** Reference the files you describe, relative to the project root, like
-  `src/auth/session.ts`. Check that each one exists. Name functions and types instead of line
-  numbers, which go out of date quickly.
+  `src/auth/session.ts`. Check that each one exists. If you mention a file that only exists after a
+  build or at run time, say so. Name functions and types instead of line numbers, which go out of date
+  quickly.
 - **No secrets.** Never copy passwords, keys, tokens, connection strings or personal data, even from
   example files. Name the variable (`DATABASE_URL`) and never its value.
 - **Small files.** Each file must make sense when read on its own, and should stay under about 150
   lines. Split a file that grows past that.
 - **Useful summaries.** An agent decides from the summary alone whether to open a file. Say what the
-  file covers in specific terms.
+  file covers in specific terms, in one sentence of at most about 200 characters.
   - Bad: `Information about authentication.`
   - Good: `How users sign in, how sessions are stored and expire, and where permissions are checked.`
 - **Explain, don't repeat.** Describe responsibilities, flows, decisions and pitfalls. Don't paste
@@ -72,19 +74,20 @@ Check every point against the files on disk, and fix what fails:
 - [ ] Every folder in `project_brain/sections/` has a `SECTION.md`.
 - [ ] Every section id and doc name follows the naming rules.
 - [ ] The `id` in every `SECTION.md` equals its folder name.
-- [ ] Every file has valid YAML frontmatter with all required fields, and none of them is empty.
+- [ ] Every `SECTION.md` and detail doc has valid YAML frontmatter with all required fields, and none of
+      them is empty.
 - [ ] Every `to` in `links` is the id of another existing section. No section links to itself or
       twice to the same target.
 - [ ] The index in `BRAIN.md` has exactly one line per section, sorted by id, with the same titles and
       summaries as the `SECTION.md` files.
-- [ ] The docs block in every `SECTION.md` has exactly one line per detail doc, sorted by file name,
-      with the same titles and summaries as the docs.
+- [ ] The docs block in every `SECTION.md` has exactly one line per detail doc, sorted by doc name, with
+      the same titles and summaries as the docs.
 - [ ] Every marker pair is present exactly once, also around empty lists.
-- [ ] Every project path you mention exists.
+- [ ] Every project path you mention exists, or is described as created by a build or at run time.
 - [ ] There are no secrets or personal data in any file.
 
-If you can run scripts, check the mechanical points with a throwaway script instead of by eye, and
-delete the script afterwards.
+If you can run scripts, check the mechanical points with a throwaway script instead of by eye. Keep it in
+a temporary folder outside the project.
 
 ## Step 5: Point agents to it
 
@@ -98,12 +101,12 @@ open only the sections you need. When you change something it describes, update 
 ```
 
 - If `AGENTS.md` exists, add it there. Otherwise, if `CLAUDE.md` exists, add it there. If neither
-  exists, create `AGENTS.md`.
+  exists, create `AGENTS.md` with only this text.
 - If the file already mentions `project_brain/BRAIN.md`, change nothing.
 - Keep the rest of the file as it is.
 
-Finally, tell the user which sections you created and anything you could not verify. This file,
-`BRAIN_SETUP.md`, is no longer needed in the project and can be deleted by the user.
+Finally, report which sections you created and anything you could not verify. Mention that the user can
+delete their copy of `BRAIN_SETUP.md`, because the project no longer needs it.
 
 ## Format
 
@@ -119,7 +122,8 @@ project_brain/
       <doc-name>.md         detail doc, zero or more
 ```
 
-Section folders contain no other folders.
+Put nothing else in these folders. The app treats every other `.md` file in a section folder as a detail
+doc.
 
 ### Names
 
@@ -136,9 +140,9 @@ A detail doc can't be named `section.md`.
 All files are UTF-8. `SECTION.md` and detail docs start with YAML frontmatter: `---` on the very first
 line, one `key: value` mapping, and a closing `---` line. `BRAIN.md` has no frontmatter.
 
-Put a value in quotes if it contains `: ` or ` #`, or starts with a special character such as `` ` ``,
-`[`, `{`, `*`, `&`, `!`, `@`, `%`, `-`, `>`, `|`, `'` or `"`. Titles and summaries must be text, so also
-quote values like `"404"` or `"true"`.
+Put every value in double quotes: `title: "Sign-in: passwords"`. Without quotes, YAML misreads many
+ordinary values, such as text with a colon, or `404`, `true` and `null`. Inside the quotes, write `\"` for
+a quote and `\\` for a backslash.
 
 ### SECTION.md
 
@@ -150,21 +154,22 @@ quote values like `"404"` or `"true"`.
 | `links`   | no       | List of links to other sections. Leave it out if there are none. |
 
 Each entry in `links` has `to` (required, the id of another section) and `label` (optional, short
-text). Links have a direction and are stored only in the section they start from. Don't add the
-reverse link to the target.
+text). Links have a direction and are stored only in the section they start from. Don't add a second link
+to the target just to mirror the first.
 
 The body says what the section covers and contains the docs block: one line per detail doc between
-two markers.
+two markers. The text may link to other brain files with relative paths, but prefer `links`: when a
+section or doc is renamed in the app, only `links` and the generated lists are updated.
 
 ```markdown
 ---
-id: auth
-title: Authentication
-summary: How users sign in, how sessions are stored and expire, and where permissions are checked.
+id: "auth"
+title: "Authentication"
+summary: "How users sign in, how sessions are stored and expire, and where permissions are checked."
 links:
-  - to: database
-    label: reads users
-  - to: http-api
+  - to: "database"
+    label: "reads users"
+  - to: "http-api"
 ---
 
 Sign-in starts in `src/auth/login.ts`, which checks the password and creates a session ...
@@ -182,8 +187,8 @@ holds the details.
 
 ```markdown
 ---
-title: Session lifecycle
-summary: How sessions are created, refreshed and expired.
+title: "Session lifecycle"
+summary: "How sessions are created, refreshed and expired."
 ---
 
 `createSession` in `src/auth/session.ts` stores ...
@@ -208,19 +213,31 @@ summary: How sessions are created, refreshed and expired.
 - `auth` [Authentication](sections/auth/SECTION.md): How users sign in, how sessions are stored and expire, and where permissions are checked.
 - `database` [Database](sections/database/SECTION.md): Stores users and orders in PostgreSQL.
 <!-- brain:index:end -->
+
+## Changing these files
+
+- `SECTION.md` and detail docs start with YAML frontmatter. Put values in double quotes.
+- A section's `id` equals its folder name. `links` point to the ids of other sections.
+- The lists between the `brain:` marker lines repeat titles and summaries from the frontmatter. When you
+  add, rename or remove a file, or change a title or summary, update the matching list: sections in
+  this file, detail docs in their `SECTION.md`. Keep the marker lines and the sort order.
 ```
 
 ### The generated lists
 
-The project_brain app regenerates the lines between the markers from the frontmatter, so write them
-exactly as it does:
+The project_brain app generates the lines between the markers from the frontmatter. It updates them only
+after a change made in the app. If it finds a list that is out of date, or markers that are missing or
+broken, it shows a warning with a **Repair** button and changes nothing by itself. So write the lists
+exactly as the app does:
 
 - Index line: `` - `<id>` [<title>](sections/<id>/SECTION.md): <summary> ``, sorted by id.
-- Docs line: `- [<title>](<doc-name>.md): <summary>`, sorted by file name.
-- Title and summary are copied from the frontmatter without its quotes, on one line. Only in the
-  title, write `\`, `[` and `]` with a backslash in front.
+- Docs line: `- [<title>](<doc-name>.md): <summary>`, sorted by doc name.
+- Sort by the name alone, without `.md`, in plain character order: hyphen, then digits, then letters. So
+  `log`, `log-rotation`, `log2`, `logger`.
+- Title and summary are the text from the frontmatter, without its quotes and escapes, on one line and
+  with single spaces. Only in the title, write `\`, `[` and `]` with a backslash in front.
 - With nothing to list, the only line between the markers is `_No sections yet._` in `BRAIN.md` or
   `_No detail docs yet._` in `SECTION.md`. The markers stay.
 - Each marker is alone on its line. Never put a marker on a line of its own anywhere else in the same
   file, not even in a code block.
-- Write nothing else between the markers. Text outside them is yours and is never changed by the app.
+- Write nothing else between the markers. The text outside them is yours.

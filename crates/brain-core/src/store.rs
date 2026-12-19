@@ -23,6 +23,7 @@ const SECTION_FILE: &str = "SECTION.md";
 const LAYOUT_FILE: &str = ".layout.json";
 const SECTIONS_DIR: &str = "sections";
 
+/// The text of a new BRAIN.md around the index. Matches the template in BRAIN_SETUP.md.
 const STARTER: &str = "\
 # Project brain
 
@@ -36,6 +37,16 @@ Describe the project here in a few sentences.
 
 ## Sections
 
+<!-- brain:index:start -->
+<!-- brain:index:end -->
+
+## Changing these files
+
+- `SECTION.md` and detail docs start with YAML frontmatter. Put values in double quotes.
+- A section's `id` equals its folder name. `links` point to the ids of other sections.
+- The lists between the `brain:` marker lines repeat titles and summaries from the frontmatter. When you
+  add, rename or remove a file, or change a title or summary, update the matching list: sections in
+  this file, detail docs in their `SECTION.md`. Keep the marker lines and the sort order.
 ";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -367,7 +378,7 @@ impl Brain {
         let lines = model::index_lines(&self.snapshot()?.sections);
         let text = match self.read_text(&FileRef::Brain) {
             Ok(text) => text,
-            Err(Error::NotFound(_)) => STARTER.trim_end().to_string(),
+            Err(Error::NotFound(_)) => STARTER.to_string(),
             Err(e) => return Err(e),
         };
         self.write_text(&FileRef::Brain, &INDEX.repair(&text, &lines))
