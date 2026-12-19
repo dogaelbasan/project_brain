@@ -60,7 +60,9 @@ fn parse_yaml(yaml: &str) -> std::result::Result<Map<String, Value>, String> {
     {
         return Ok(Map::new());
     }
-    match serde_saphyr::from_str::<Value>(yaml) {
+    // The extra line stands for the opening ---, so that errors count lines like an editor does.
+    let options = serde_saphyr::options! { with_snippet: false };
+    match serde_saphyr::from_str_with_options::<Value>(&format!("\n{yaml}"), options) {
         Ok(Value::Object(map)) => Ok(map),
         Ok(_) => Err("The frontmatter is not a list of key: value pairs".into()),
         Err(e) => Err(format!("The frontmatter is not valid YAML: {e}")),
@@ -265,6 +267,13 @@ mod tests {
             assert!(parse(&format!("---\n{yaml}\n---\n")).is_err(), "{yaml:?}");
         }
         assert!(parse("---\n# only a comment\n\n---\n").unwrap().is_empty());
+    }
+
+    #[test]
+    fn yaml_errors_are_short_and_count_lines_from_the_top_of_the_file() {
+        let error = parse("---\nid: a\ntitle: [oops\n---\n").unwrap_err();
+        assert!(error.contains("line 3"), "{error}");
+        assert!(!error.contains('\n'), "{error}");
     }
 
     #[test]
