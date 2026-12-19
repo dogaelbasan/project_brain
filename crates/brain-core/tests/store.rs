@@ -508,6 +508,20 @@ fn sections_can_be_created_and_deleted() {
 }
 
 #[test]
+fn ids_that_yaml_would_not_read_as_text_are_quoted() {
+    let p = Project::new();
+    let ids = ["404", "true", "null", "yes", "1e3", "0x1f", "2026-01-01"];
+    for id in ids {
+        p.brain.create_section(id, id, id).unwrap();
+        p.brain.add_link("auth", id, Some(id)).unwrap();
+        p.brain.create_doc("db", id, id, id).unwrap();
+    }
+    p.assert_clean();
+    p.brain.rename_section("404", "405").unwrap();
+    p.assert_clean();
+}
+
+#[test]
 fn renaming_a_section_updates_everything_that_points_to_it() {
     let p = Project::new();
     p.brain

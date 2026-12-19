@@ -396,12 +396,11 @@ impl Brain {
 
     pub fn create_section(&self, id: &str, title: &str, summary: &str) -> Result<()> {
         let dir = self.section_dir(id)?;
-        let text = new_file(
-            &format!("---\nid: {id}\ntitle: x\nsummary: x\nlinks: []\n---\n\n"),
-            title,
-            summary,
-            &DOCS.render(&DOCS.lines(&[]), "\n"),
-        )?;
+        let template = "---\nid: x\ntitle: x\nsummary: x\nlinks: []\n---\n\n";
+        // Through the editor, because an id like 404 needs quotes to stay text.
+        let template = frontmatter::edit(template, &[Edit::Set("id", id.to_string())])?;
+        let docs = DOCS.render(&DOCS.lines(&[]), "\n");
+        let text = new_file(&template, title, summary, &docs)?;
         fs::create_dir_all(self.resolve(&[SECTIONS_DIR])?)
             .map_err(|e| io_error(SECTIONS_DIR, e))?;
         fs::create_dir(&dir).map_err(|e| match e.kind() {
