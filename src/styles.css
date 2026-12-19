@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --text: #1f2937;
   --muted: #5b6472;
   --line: #d9dde3;
@@ -170,6 +171,16 @@ code,
 }
 
 /* Diagram */
+
+.react-flow {
+  /* The library follows the system theme unless told otherwise. */
+  color-scheme: light;
+  --xy-edge-stroke: #8a93a0;
+}
+
+.react-flow__controls button {
+  padding: 4px;
+}
 
 .node {
   position: relative;

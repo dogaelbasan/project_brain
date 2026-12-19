@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   Background,
   BaseEdge,
@@ -14,10 +14,11 @@ import {
   type Edge,
   type EdgeProps,
   type EdgeTypes,
-  type InternalNode,
+  type FitViewOptions,
   type Node,
   type NodeProps,
   type NodeTypes,
+  type ReactFlowInstance,
 } from "@xyflow/react";
 import type { Link, Position, Section, Snapshot } from "../api";
 import { NODE_HEIGHT, NODE_WIDTH, placeSections } from "../layout";
@@ -57,8 +58,7 @@ function SectionNodeView({ data: { section } }: NodeProps<SectionNode>) {
   );
 }
 
-function center(node: InternalNode): Position {
-  const { x, y } = node.internals.positionAbsolute;
+function center({ x, y }: Position): Position {
   return { x: x + NODE_WIDTH / 2, y: y + NODE_HEIGHT / 2 };
 }
 
@@ -71,27 +71,60 @@ function border(from: Position, to: Position): Position {
   return { x: from.x + dx * scale, y: from.y + dy * scale };
 }
 
-/** A line between the nearest borders of two nodes, bent so that links between the same two
- * sections stay apart. */
+interface Curve {
+  start: Position;
+  control: Position;
+  end: Position;
+}
+
+/** A curve between the borders of two nodes that bends `bend` pixels to one side. */
+function curveBetween(from: Position, to: Position, bend: number): Curve {
+  const a = center(from);
+  const b = center(to);
+  const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const control = {
+    x: (a.x + b.x) / 2 - ((b.y - a.y) / length) * bend,
+    y: (a.y + b.y) / 2 + ((b.x - a.x) / length) * bend,
+  };
+  return { start: border(a, control), control, end: border(b, control) };
+}
+
+function pointOn({ start, control, end }: Curve, t: number): Position {
+  const [p, q, r] = [(1 - t) ** 2, 2 * t * (1 - t), t ** 2];
+  return {
+    x: p * start.x + q * control.x + r * end.x,
+    y: p * start.y + q * control.y + r * end.y,
+  };
+}
+
+const CURVE_SAMPLES = Array.from({ length: 24 }, (_, i) => (i + 0.5) / 24);
+
+/** The first of `bends` that doesn't run behind another node, or the first one if all of them do. */
+function chooseBend(from: Position, to: Position, others: Position[], bends: number[]): number {
+  const isFree = (bend: number) => {
+    const curve = curveBetween(from, to, bend);
+    return CURVE_SAMPLES.every((t) => {
+      const { x, y } = pointOn(curve, t);
+      return !others.some(
+        (n) => x > n.x && x < n.x + NODE_WIDTH && y > n.y && y < n.y + NODE_HEIGHT,
+      );
+    });
+  };
+  return bends.find(isFree) ?? bends[0];
+}
+
 function LinkEdgeView({ id, source, target, label, data, markerEnd }: EdgeProps<LinkEdge>) {
   const from = useInternalNode(source);
   const to = useInternalNode(target);
   if (!from || !to) return null;
 
-  const a = center(from);
-  const b = center(to);
-  const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-  const bend = data?.bend ?? 0;
-  const control = {
-    x: (a.x + b.x) / 2 - ((b.y - a.y) / length) * bend,
-    y: (a.y + b.y) / 2 + ((b.x - a.x) / length) * bend,
-  };
-  const start = border(a, control);
-  const end = border(b, control);
-  const middle = {
-    x: start.x / 4 + control.x / 2 + end.x / 4,
-    y: start.y / 4 + control.y / 2 + end.y / 4,
-  };
+  const curve = curveBetween(
+    from.internals.positionAbsolute,
+    to.internals.positionAbsolute,
+    data?.bend ?? 0,
+  );
+  const { start, control, end } = curve;
+  const middle = pointOn(curve, 0.5);
   return (
     <>
       <BaseEdge
@@ -116,6 +149,7 @@ function LinkEdgeView({ id, source, target, label, data, markerEnd }: EdgeProps<
   );
 }
 
+const FIT_VIEW: FitViewOptions = { maxZoom: 1, padding: "8%" };
 const nodeTypes = { section: SectionNodeView } satisfies NodeTypes;
 const edgeTypes = { link: LinkEdgeView } satisfies EdgeTypes;
 
@@ -130,18 +164,27 @@ function buildNodes(snapshot: Snapshot, selected: string | null): SectionNode[] 
   }));
 }
 
-function buildEdges({ sections }: Snapshot): LinkEdge[] {
-  const ids = new Set(sections.map((s) => s.id));
+function buildEdges({ sections }: Snapshot, nodes: SectionNode[]): LinkEdge[] {
+  const positions = new Map(nodes.map((n) => [n.id, n.position]));
   const pairs = new Set(sections.flatMap((s) => s.links.map((l) => `${s.id} ${l.to}`)));
   const drawn = new Map<string, number>();
   return sections.flatMap(({ id, links }) =>
     links.flatMap((link) => {
       // Links without a usable target are listed as warnings on the section.
-      if (link.to === null || link.to === id || !ids.has(link.to)) return [];
+      if (link.to === null || link.to === id) return [];
+      const from = positions.get(id);
+      const to = positions.get(link.to);
+      if (!from || !to) return [];
       const pair = `${id} ${link.to}`;
       const repeat = drawn.get(pair) ?? 0;
       drawn.set(pair, repeat + 1);
-      const bend = (pairs.has(`${link.to} ${id}`) ? 50 : 0) + repeat * 50;
+      const others = nodes.filter((n) => n.id !== id && n.id !== link.to).map((n) => n.position);
+      // Links between the same two sections, in either direction, bend apart from each other.
+      const bends =
+        pairs.has(`${link.to} ${id}`) || repeat > 0
+          ? [1, 4, 7, 10].map((n) => (n + repeat) * 50)
+          : [0, 150, -150, 300, -300, 450, -450];
+      const bend = chooseBend(from, to, others, bends);
       return {
         id: `${id}:${link.index}`,
         type: "link" as const,
@@ -153,6 +196,13 @@ function buildEdges({ sections }: Snapshot): LinkEdge[] {
       };
     }),
   );
+}
+
+/** How far to move something at `start` so that it is inside `available` pixels with a margin. */
+function shiftIntoView(start: number, size: number, available: number): number {
+  const margin = 24;
+  if (start < margin) return margin - start;
+  return Math.min(0, available - margin - (start + size));
 }
 
 interface Props {
@@ -168,12 +218,36 @@ export function Diagram({ snapshot, selected, onOpen, onMove, onConnect, onOpenL
   const [nodes, setNodes, onNodesChange] = useNodesState<SectionNode>(
     buildNodes(snapshot, selected),
   );
-  const edges = useMemo(() => buildEdges(snapshot), [snapshot]);
+  const edges = useMemo(() => buildEdges(snapshot, nodes), [snapshot, nodes]);
 
   useEffect(() => setNodes(buildNodes(snapshot, selected)), [snapshot, selected, setNodes]);
 
+  // Opening the panel narrows the diagram, and a new section can land outside it. Move the open
+  // section into view.
+  const container = useRef<HTMLDivElement>(null);
+  const flow = useRef<ReactFlowInstance<SectionNode, LinkEdge> | null>(null);
+  const openNode = nodes.find((n) => n.id === selected);
+  const openIsPlaced = openNode !== undefined;
+  useEffect(() => {
+    if (!openNode || !flow.current || !container.current) return;
+    const { clientWidth, clientHeight } = container.current;
+    const { x, y, zoom } = flow.current.getViewport();
+    const left = x + openNode.position.x * zoom;
+    const top = y + openNode.position.y * zoom;
+    const dx = shiftIntoView(left, NODE_WIDTH * zoom, clientWidth);
+    const dy = shiftIntoView(top, NODE_HEIGHT * zoom, clientHeight);
+    if (dx !== 0 || dy !== 0) {
+      void flow.current.setViewport({ x: x + dx, y: y + dy, zoom }, { duration: 200 });
+    }
+    // Only when another section is opened, not while nodes are being dragged.
+  }, [selected, openIsPlaced]);
+
   return (
     <ReactFlow
+      ref={container}
+      onInit={(instance) => {
+        flow.current = instance;
+      }}
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}
@@ -183,7 +257,11 @@ export function Diagram({ snapshot, selected, onOpen, onMove, onConnect, onOpenL
       // Save every position, so that moving one node never makes the others jump later.
       onNodeDragStop={(_, __, dragged) => {
         const moved = new Map(dragged.map((n) => [n.id, n.position]));
-        onMove(Object.fromEntries(nodes.map((n) => [n.id, moved.get(n.id) ?? n.position])));
+        const positions = nodes.map((n) => {
+          const { x, y } = moved.get(n.id) ?? n.position;
+          return [n.id, { x: Math.round(x), y: Math.round(y) }];
+        });
+        onMove(Object.fromEntries(positions));
       }}
       onConnect={({ source, target }) => onConnect(source, target)}
       isValidConnection={({ source, target }) => source !== target}
@@ -191,10 +269,10 @@ export function Diagram({ snapshot, selected, onOpen, onMove, onConnect, onOpenL
       deleteKeyCode={null}
       minZoom={0.1}
       fitView
-      fitViewOptions={{ maxZoom: 1, padding: 0.15 }}
+      fitViewOptions={FIT_VIEW}
     >
       <Background />
-      <Controls showInteractive={false} />
+      <Controls showInteractive={false} fitViewOptions={FIT_VIEW} />
     </ReactFlow>
   );
 }

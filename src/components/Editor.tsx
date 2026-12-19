@@ -128,6 +128,8 @@ export function Editor({ file, mode, snapshot, onDirty, onSave, onDone }: Props)
               value={draft.text}
               aria-label="File content"
               spellCheck={false}
+              autoCorrect="off"
+              autoCapitalize="off"
               autoFocus
               onChange={(e) => setDraft({ ...draft, text: e.target.value })}
             />
