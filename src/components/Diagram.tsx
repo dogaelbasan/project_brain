@@ -25,7 +25,8 @@ import { NODE_HEIGHT, NODE_WIDTH, placeSections } from "../layout";
 import { WarningBadge } from "./Issues";
 
 type SectionNode = Node<{ section: Section }, "section">;
-type LinkEdge = Edge<{ link: Link; bend: number }, "link">;
+/** `labelAt` is how far along the line the label sits, from 0 to 1. */
+type LinkEdge = Edge<{ link: Link; bend: number; labelAt: number }, "link">;
 
 /** Every problem inside a section, including its links and docs. */
 export function countIssues(section: Section): number {
@@ -113,6 +114,24 @@ function chooseBend(from: Position, to: Position, others: Position[], bends: num
   return bends.find(isFree) ?? bends[0];
 }
 
+/** The spot closest to the middle of a curve where the label doesn't end up behind a node. */
+function chooseLabelSpot(curve: Curve, label: string, nodes: Position[]): number {
+  // Close enough to the rendered size of .edge-label, which never gets wider than 180 pixels.
+  const halfWidth = Math.min(180, label.length * 6.5 + 12) / 2;
+  const halfHeight = label.length * 6.5 > 168 ? 20 : 11;
+  const isFree = (t: number) => {
+    const { x, y } = pointOn(curve, t);
+    return !nodes.some(
+      (n) =>
+        x + halfWidth > n.x &&
+        x - halfWidth < n.x + NODE_WIDTH &&
+        y + halfHeight > n.y &&
+        y - halfHeight < n.y + NODE_HEIGHT,
+    );
+  };
+  return [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].find(isFree) ?? 0.5;
+}
+
 function LinkEdgeView({ id, source, target, label, data, markerEnd }: EdgeProps<LinkEdge>) {
   const from = useInternalNode(source);
   const to = useInternalNode(target);
@@ -124,7 +143,7 @@ function LinkEdgeView({ id, source, target, label, data, markerEnd }: EdgeProps<
     data?.bend ?? 0,
   );
   const { start, control, end } = curve;
-  const middle = pointOn(curve, 0.5);
+  const labelSpot = pointOn(curve, data?.labelAt ?? 0.5);
   return (
     <>
       <BaseEdge
@@ -138,7 +157,7 @@ function LinkEdgeView({ id, source, target, label, data, markerEnd }: EdgeProps<
           <div
             className="edge-label"
             style={{
-              transform: `translate(-50%, -50%) translate(${middle.x}px, ${middle.y}px)`,
+              transform: `translate(-50%, -50%) translate(${labelSpot.x}px, ${labelSpot.y}px)`,
             }}
           >
             {label}
@@ -185,6 +204,11 @@ function buildEdges({ sections }: Snapshot, nodes: SectionNode[]): LinkEdge[] {
           ? [1, 4, 7, 10].map((n) => (n + repeat) * 50)
           : [0, 150, -150, 300, -300, 450, -450];
       const bend = chooseBend(from, to, others, bends);
+      const labelAt = chooseLabelSpot(
+        curveBetween(from, to, bend),
+        link.label ?? "",
+        nodes.map((n) => n.position),
+      );
       return {
         id: `${id}:${link.index}`,
         type: "link" as const,
@@ -192,7 +216,7 @@ function buildEdges({ sections }: Snapshot, nodes: SectionNode[]): LinkEdge[] {
         target: link.to,
         label: link.label ?? undefined,
         markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18 },
-        data: { link, bend },
+        data: { link, bend, labelAt },
       };
     }),
   );

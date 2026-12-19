@@ -29,6 +29,8 @@ a quadratic curve between the borders of two nodes:
 - `buildEdges` supplies the candidates. A single link tries a straight line first, then growing bends to
   either side. Links between the same two sections, in either direction or repeated, always start bent,
   so that they stay apart.
+- `chooseLabelSpot` puts the label in the middle of the curve, or at the nearest spot along it where no
+  node hides it. It estimates the label size from its length.
 
 Edges are rebuilt whenever a node moves, so links reroute while a node is being dragged.
 
