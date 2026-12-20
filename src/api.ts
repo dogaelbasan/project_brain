@@ -9,6 +9,7 @@ export type IssueCode =
   | "frontmatter"
   | "missingField"
   | "idMismatch"
+  | "invalidList"
   | "invalidLink"
   | "brokenLink"
   | "selfLink"
@@ -42,6 +43,8 @@ export interface Section {
   usable: boolean;
   title: string | null;
   summary: string | null;
+  tech: string[];
+  paths: string[];
   links: Link[];
   docs: Doc[];
   issues: Issue[];
@@ -80,6 +83,16 @@ export interface FileView {
   body: string;
   title: string | null;
   summary: string | null;
+  tech: string[];
+  paths: string[];
+}
+
+export interface Fields {
+  title: string;
+  summary: string;
+  /** Only sections have `tech` and `paths`. `null` leaves the list in the file alone. */
+  tech: string[] | null;
+  paths: string[] | null;
 }
 
 export interface ApiError {
@@ -105,8 +118,8 @@ export const api = {
   /** `base` is the text the edit started from. `null` overwrites whatever is on disk. */
   saveFile: (file: FileRef, text: string, base: string | null) =>
     invoke<Project>("save_file", { file, text, base }),
-  updateFields: (file: FileRef, title: string, summary: string, base: string | null) =>
-    invoke<Project>("update_fields", { file, title, summary, base }),
+  updateFields: (file: FileRef, fields: Fields, base: string | null) =>
+    invoke<Project>("update_fields", { file, fields, base }),
   repairIndex: () => invoke<Project>("repair_index"),
   repairDocs: (section: string) => invoke<Project>("repair_docs", { section }),
 

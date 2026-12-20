@@ -6,11 +6,16 @@ interface Draft {
   text: string;
   title: string;
   summary: string;
+  /** One entry per line. */
+  tech: string;
+  paths: string;
 }
+
+const EMPTY: Draft = { text: "", title: "", summary: "", tech: "", paths: "" };
 
 interface Props {
   file: FileRef;
-  /** `text` edits the whole file, `details` only the title and summary in its frontmatter. */
+  /** `text` edits the whole file, `details` only the frontmatter values that have a field here. */
   mode: "text" | "details";
   snapshot: Snapshot;
   onDirty: (dirty: boolean) => void;
@@ -22,7 +27,7 @@ interface Props {
 export function Editor({ file, mode, snapshot, onDirty, onSave, onDone }: Props) {
   // What the file looked like when editing started. Saving over a newer version is a conflict.
   const [base, setBase] = useState<(Draft & { content: string }) | null>(null);
-  const [draft, setDraft] = useState<Draft>({ text: "", title: "", summary: "" });
+  const [draft, setDraft] = useState<Draft>(EMPTY);
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
@@ -30,8 +35,14 @@ export function Editor({ file, mode, snapshot, onDirty, onSave, onDone }: Props)
 
   const load = useCallback(async () => {
     try {
-      const { content, title, summary } = await api.readFile(file);
-      const loaded = { text: content, title: title ?? "", summary: summary ?? "" };
+      const { content, title, summary, tech, paths } = await api.readFile(file);
+      const loaded = {
+        text: content,
+        title: title ?? "",
+        summary: summary ?? "",
+        tech: tech.join("\n"),
+        paths: paths.join("\n"),
+      };
       setBase({ ...loaded, content });
       setDraft(loaded);
       setPreview(null);
@@ -48,7 +59,7 @@ export function Editor({ file, mode, snapshot, onDirty, onSave, onDone }: Props)
     base !== null &&
     (mode === "text"
       ? draft.text !== base.text
-      : draft.title !== base.title || draft.summary !== base.summary);
+      : (["title", "summary", "tech", "paths"] as const).some((key) => draft[key] !== base[key]));
   useEffect(() => {
     onDirty(dirty);
     return () => onDirty(false);
@@ -57,13 +68,23 @@ export function Editor({ file, mode, snapshot, onDirty, onSave, onDone }: Props)
   async function save(overwrite: boolean) {
     if (base === null) return;
     const expected = overwrite ? null : base.content;
+    const list = (text: string) => (file.kind === "section" ? text.split("\n") : null);
     setBusy(true);
     setError(null);
     try {
       await onSave(() =>
         mode === "text"
           ? api.saveFile(file, draft.text, expected)
-          : api.updateFields(file, draft.title, draft.summary, expected),
+          : api.updateFields(
+              file,
+              {
+                title: draft.title,
+                summary: draft.summary,
+                tech: list(draft.tech),
+                paths: list(draft.paths),
+              },
+              expected,
+            ),
       );
       onDone();
     } catch (e) {
@@ -107,6 +128,31 @@ export function Editor({ file, mode, snapshot, onDirty, onSave, onDone }: Props)
             />
             <small>One sentence that tells an agent whether to open this file.</small>
           </label>
+          {file.kind === "section" && (
+            <>
+              <label>
+                <span>Tech</span>
+                <textarea
+                  className="list-input"
+                  value={draft.tech}
+                  onChange={(e) => setDraft({ ...draft, tech: e.target.value })}
+                />
+                <small>Technologies used here, such as PostgreSQL. One per line.</small>
+              </label>
+              <label>
+                <span>Paths</span>
+                <textarea
+                  className="list-input"
+                  value={draft.paths}
+                  spellCheck={false}
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  onChange={(e) => setDraft({ ...draft, paths: e.target.value })}
+                />
+                <small>Code this section covers, relative to the project root. One per line.</small>
+              </label>
+            </>
+          )}
         </>
       ) : (
         <>

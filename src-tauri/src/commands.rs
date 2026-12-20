@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
-use brain_core::{Brain, Error, FileRef, FileView, Position, Result, Snapshot};
+use brain_core::{Brain, Error, Fields, FileRef, FileView, Position, Result, Snapshot};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
@@ -162,11 +162,10 @@ pub fn save_file(
 pub fn update_fields(
     state: State<OpenProject>,
     file: FileRef,
-    title: String,
-    summary: String,
+    fields: Fields,
     base: Option<String>,
 ) -> Result<ProjectView> {
-    state.change(|brain| brain.update_fields(&file, &title, &summary, base.as_deref()))
+    state.change(|brain| brain.update_fields(&file, &fields, base.as_deref()))
 }
 
 #[tauri::command(async)]

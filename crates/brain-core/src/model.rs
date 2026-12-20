@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-use crate::blocks::{BlockKind, DOCS, Entry, INDEX, Markers};
+use crate::blocks::{BlockKind, DOCS, Entry, INDEX, Markers, one_line};
 use crate::frontmatter;
 use crate::layout::{Layout, Position};
 use crate::names;
@@ -19,6 +19,7 @@ pub enum IssueCode {
     Frontmatter,
     MissingField,
     IdMismatch,
+    InvalidList,
     InvalidLink,
     BrokenLink,
     SelfLink,
@@ -69,6 +70,9 @@ pub struct Section {
     pub usable: bool,
     pub title: Option<String>,
     pub summary: Option<String>,
+    pub tech: Vec<String>,
+    /// Code paths relative to the project root. Never opened or checked: they are outside the folder.
+    pub paths: Vec<String>,
     pub links: Vec<Link>,
     pub docs: Vec<Doc>,
     pub issues: Vec<Issue>,
@@ -210,6 +214,8 @@ fn build_section(raw: &RawSection, ids: &BTreeSet<&str>) -> Section {
         usable: names::is_valid(&raw.id),
         title: None,
         summary: None,
+        tech: vec![],
+        paths: vec![],
         links: vec![],
         docs,
         issues: vec![],
@@ -238,6 +244,8 @@ fn build_section(raw: &RawSection, ids: &BTreeSet<&str>) -> Section {
             }
             section.title = required(&map, "title", &mut section.issues);
             section.summary = required(&map, "summary", &mut section.issues);
+            section.tech = text_list(&map, "tech", &mut section.issues);
+            section.paths = text_list(&map, "paths", &mut section.issues);
             section.links = links(&map, &raw.id, ids, &mut section.issues);
         }
         Err(message) => section
@@ -289,6 +297,27 @@ fn required(map: &Map<String, Value>, key: &str, issues: &mut Vec<Issue>) -> Opt
     };
     issues.push(Issue::new(IssueCode::MissingField, problem));
     None
+}
+
+/// The usable entries of an optional list of short texts, each on one line.
+pub fn text_list(map: &Map<String, Value>, key: &str, issues: &mut Vec<Issue>) -> Vec<String> {
+    let list = match map.get(key) {
+        None | Some(Value::Null) => return vec![],
+        Some(Value::Array(list)) => list,
+        Some(_) => {
+            let message = format!("{key} is not a list");
+            issues.push(Issue::new(IssueCode::InvalidList, message));
+            return vec![];
+        }
+    };
+    let texts = list.iter().filter_map(Value::as_str).map(one_line);
+    let texts: Vec<String> = texts.filter(|text| !text.is_empty()).collect();
+    if texts.len() < list.len() {
+        let message =
+            format!("{key} has an entry that is empty or not text. Put quotes around each entry.");
+        issues.push(Issue::new(IssueCode::InvalidList, message));
+    }
+    texts
 }
 
 fn links(

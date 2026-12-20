@@ -21,8 +21,9 @@ import {
   type ReactFlowInstance,
 } from "@xyflow/react";
 import type { Link, Position, Section, Snapshot } from "../api";
-import { NODE_HEIGHT, NODE_WIDTH, placeSections } from "../layout";
+import { NODE_HEIGHT, NODE_WIDTH, countFittingTags, placeSections } from "../layout";
 import { WarningBadge } from "./Issues";
+import { Tags } from "./Tags";
 
 type SectionNode = Node<{ section: Section }, "section">;
 /** `labelAt` is how far along the line the label sits, from 0 to 1. */
@@ -42,6 +43,7 @@ function SectionNodeView({ data: { section } }: NodeProps<SectionNode>) {
         <WarningBadge count={countIssues(section)} />
       </div>
       <p className="node-summary">{section.summary ?? "No summary"}</p>
+      <Tags tech={section.tech} limit={countFittingTags(section.tech)} />
       {/* While a link is being drawn, the whole node accepts it. */}
       <Handle
         type="target"

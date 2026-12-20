@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use brain_core::{Brain, Error, FileRef, IssueCode, Position};
+use brain_core::{Brain, Error, Fields, FileRef, IssueCode, Position};
 use tempfile::TempDir;
 
 struct Project {
@@ -94,6 +94,14 @@ fn doc(section: &str, doc: &str) -> FileRef {
     }
 }
 
+fn fields(title: &str, summary: &str) -> Fields {
+    Fields {
+        title: title.into(),
+        summary: summary.into(),
+        ..Fields::default()
+    }
+}
+
 // ---- Reading and validation ----
 
 #[test]
@@ -147,7 +155,7 @@ fn problems_are_reported_on_the_item_they_affect() {
     );
     p.write(
         "sections/fields/SECTION.md",
-        &format!("---\nid: other\ntitle: 5\nsummary: ' '\nlinks: x\n---\n{DOCS}"),
+        &format!("---\nid: other\ntitle: 5\nsummary: ' '\nlinks: x\ntech: Stripe\npaths: [src, 5, '']\n---\n{DOCS}"),
     );
     p.write("sections/links/SECTION.md", &format!("---\nid: links\ntitle: L\nsummary: S\nlinks: [{{to: db}}, {{to: ghost}}, {{to: links}}, {{to: db}}, {{label: x}}, auth, {{to: auth, label: 3}}]\n---\n{DOCS}"));
     p.write(
@@ -177,6 +185,8 @@ fn problems_are_reported_on_the_item_they_affect() {
         "empty: MissingFile",
         "fields: IdMismatch",
         "fields: InvalidLink",
+        "fields: InvalidList",
+        "fields: InvalidList",
         "fields: MissingField",
         "fields: MissingField",
         "links#1: BrokenLink",
@@ -327,7 +337,7 @@ fn saving_detects_changes_on_disk() {
         Err(Error::Conflict(_))
     ));
     assert!(matches!(
-        p.brain.update_fields(&file, "T", "S", Some(&base)),
+        p.brain.update_fields(&file, &fields("T", "S"), Some(&base)),
         Err(Error::Conflict(_))
     ));
     assert_eq!(p.read("sections/auth/tokens.md"), agent);
@@ -351,8 +361,7 @@ fn editing_fields_keeps_the_rest_and_updates_the_lists() {
     p.brain
         .update_fields(
             &section("auth"),
-            "Sign-in: v2",
-            "Signs users in.",
+            &fields("Sign-in: v2", "Signs users in."),
             Some(&before),
         )
         .unwrap();
@@ -363,7 +372,11 @@ fn editing_fields_keeps_the_rest_and_updates_the_lists() {
     assert_eq!(p.read("BRAIN.md"), brain.replace("[Auth]", "[Sign-in: v2]"));
 
     p.brain
-        .update_fields(&doc("auth", "tokens"), "Tokens", "New summary.", None)
+        .update_fields(
+            &doc("auth", "tokens"),
+            &fields("Tokens", "New summary."),
+            None,
+        )
         .unwrap();
     assert!(
         p.read("sections/auth/SECTION.md")
@@ -373,14 +386,55 @@ fn editing_fields_keeps_the_rest_and_updates_the_lists() {
 
     assert!(
         p.brain
-            .update_fields(&section("auth"), " ", "S", None)
+            .update_fields(&section("auth"), &fields(" ", "S"), None)
             .is_err()
     );
     assert!(
         p.brain
-            .update_fields(&FileRef::Brain, "T", "S", None)
+            .update_fields(&FileRef::Brain, &fields("T", "S"), None)
             .is_err()
     );
+}
+
+#[test]
+fn tech_and_paths_are_read_and_edited() {
+    let p = Project::new();
+    let file = section("auth");
+    let edit = |tech: Option<&[&str]>, paths: Option<&[&str]>| {
+        let list = |l: &[&str]| l.iter().map(|v| v.to_string()).collect();
+        let fields = Fields {
+            tech: tech.map(list),
+            paths: paths.map(list),
+            ..fields("Auth", "Signs users in.")
+        };
+        p.brain.update_fields(&file, &fields, None).unwrap();
+    };
+    // Empty lists are not added to a section that has none.
+    let before = p.read("sections/auth/SECTION.md");
+    edit(Some(&[]), Some(&[" "]));
+    assert_eq!(p.read("sections/auth/SECTION.md"), before);
+
+    edit(Some(&[" Argon2 ", "", "404"]), Some(&["src/auth/"]));
+    p.assert_clean();
+    let s = &p.brain.snapshot().unwrap().sections[0];
+    assert_eq!(s.tech, ["Argon2", "404"]);
+    assert_eq!(s.paths, ["src/auth/"]);
+    let view = p.brain.read_file(&file).unwrap();
+    assert_eq!((view.tech, view.paths), (s.tech.clone(), s.paths.clone()));
+
+    // Without a list, or with the same one, the file keeps its own spelling.
+    let text = p
+        .read("sections/auth/SECTION.md")
+        .replace("- Argon2\n", "- \"Argon2\" # hashing\n- 5\n");
+    p.write("sections/auth/SECTION.md", &text);
+    assert_eq!(p.issues(), ["auth: InvalidList"]);
+    edit(None, None);
+    edit(Some(&["Argon2", "404"]), Some(&["src/auth/"]));
+    assert_eq!(p.read("sections/auth/SECTION.md"), text);
+
+    edit(Some(&[]), Some(&["src/auth/", "src/token.rs"]));
+    p.assert_clean();
+    assert!(p.brain.snapshot().unwrap().sections[0].tech.is_empty());
 }
 
 #[test]

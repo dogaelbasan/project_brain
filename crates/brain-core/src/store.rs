@@ -66,6 +66,18 @@ pub struct FileView {
     /// From the frontmatter. `None` if missing, not text, or in BRAIN.md.
     pub title: Option<String>,
     pub summary: Option<String>,
+    pub tech: Vec<String>,
+    pub paths: Vec<String>,
+}
+
+/// The frontmatter values that `Brain::update_fields` sets.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct Fields {
+    pub title: String,
+    pub summary: String,
+    /// `tech` and `paths` belong to sections. `None` leaves the list in the file alone.
+    pub tech: Option<Vec<String>>,
+    pub paths: Option<Vec<String>>,
 }
 
 #[derive(Debug)]
@@ -252,14 +264,20 @@ impl Brain {
                 content,
                 title: None,
                 summary: None,
+                tech: vec![],
+                paths: vec![],
             });
         }
         let fields = frontmatter::parse(&content).unwrap_or_default();
         let text = |key| fields.get(key).and_then(Value::as_str).map(str::to_string);
+        // Problems are reported by the snapshot.
+        let list = |key| model::text_list(&fields, key, &mut vec![]);
         Ok(FileView {
             body: frontmatter::body_of(&content).to_string(),
             title: text("title"),
             summary: text("summary"),
+            tech: list("tech"),
+            paths: list("paths"),
             content,
         })
     }
@@ -295,14 +313,8 @@ impl Brain {
         self.sync_after_edit(file, &before, text)
     }
 
-    /// Sets title and summary in the frontmatter. `base` works as in `save_file`.
-    pub fn update_fields(
-        &self,
-        file: &FileRef,
-        title: &str,
-        summary: &str,
-        base: Option<&str>,
-    ) -> Result<()> {
+    /// Sets values in the frontmatter. `base` works as in `save_file`.
+    pub fn update_fields(&self, file: &FileRef, fields: &Fields, base: Option<&str>) -> Result<()> {
         if *file == FileRef::Brain {
             return Err(Error::Invalid("BRAIN.md has no title or summary".into()));
         }
@@ -310,7 +322,7 @@ impl Brain {
         let before = self.read_text(file)?;
         let current = frontmatter::parse(&before).map_err(Error::Invalid)?;
         let mut edits = Vec::new();
-        for (key, value) in [("title", title), ("summary", summary)] {
+        for (key, value) in [("title", &fields.title), ("summary", &fields.summary)] {
             let value = required(key, value)?;
             // Leave an unchanged value alone, however it is written in the file.
             let same = current
@@ -319,6 +331,14 @@ impl Brain {
                 .is_some_and(|old| one_line(old) == value);
             if !same {
                 edits.push(Edit::Set(key, value));
+            }
+        }
+        for (key, values) in [("tech", &fields.tech), ("paths", &fields.paths)] {
+            let Some(values) = values else { continue };
+            let values = values.iter().map(|v| one_line(v));
+            let values: Vec<String> = values.filter(|v| !v.is_empty()).collect();
+            if values != model::text_list(&current, key, &mut vec![]) {
+                edits.push(Edit::SetList(key, values));
             }
         }
         let after = frontmatter::edit(&before, &edits)?;

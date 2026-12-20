@@ -4,7 +4,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::str::FromStr;
 
 use serde_json::{Map, Value, json};
-use yaml_edit::Document;
+use yaml_edit::{Document, Sequence};
 
 use crate::{Error, Result};
 
@@ -73,6 +73,7 @@ fn parse_yaml(yaml: &str) -> std::result::Result<Map<String, Value>, String> {
 #[derive(Debug, Clone)]
 pub enum Edit {
     Set(&'static str, String),
+    SetList(&'static str, Vec<String>),
     AddLink { to: String, label: Option<String> },
     SetLinkTarget(usize, String),
     SetLinkLabel(usize, Option<String>),
@@ -94,13 +95,11 @@ pub fn edit(text: &str, edits: &[Edit]) -> Result<String> {
         apply_to_value(&mut expected, edit)?;
 
         // The editor panics on nothing we know of, but a panic must not take the app down.
-        let edited = catch_unwind(AssertUnwindSafe(|| {
-            apply_to_yaml(&yaml, edit, before.is_empty())
-        }))
-        .ok()
-        .flatten()
-        .filter(|out| parse_yaml(out).is_ok_and(|after| after == expected))
-        .filter(|out| split(&format!("---\n{out}---\n")).is_some_and(|p| p.yaml == out));
+        let edited = catch_unwind(AssertUnwindSafe(|| apply_to_yaml(&yaml, edit, &before)))
+            .ok()
+            .flatten()
+            .filter(|out| parse_yaml(out).is_ok_and(|after| after == expected))
+            .filter(|out| split(&format!("---\n{out}---\n")).is_some_and(|p| p.yaml == out));
         yaml = edited.ok_or_else(|| {
             Error::Invalid(
                 "This frontmatter can't be changed without risking its other content. \
@@ -127,6 +126,10 @@ fn apply_to_value(map: &mut Map<String, Value>, edit: &Edit) -> Result<()> {
         map.insert(key.to_string(), json!(value));
         return Ok(());
     }
+    if let Edit::SetList(key, values) = edit {
+        map.insert(key.to_string(), json!(values));
+        return Ok(());
+    }
     if let Edit::AddLink { to, label } = edit {
         let links = map.entry("links").or_insert(Value::Null);
         if links.is_null() {
@@ -151,7 +154,9 @@ fn apply_to_value(map: &mut Map<String, Value>, edit: &Edit) -> Result<()> {
     let (i, key, value) = match edit {
         Edit::SetLinkTarget(i, to) => (*i, "to", Some(to)),
         Edit::SetLinkLabel(i, label) => (*i, "label", label.as_ref()),
-        Edit::Set(..) | Edit::AddLink { .. } | Edit::RemoveLink(_) => unreachable!(),
+        Edit::Set(..) | Edit::SetList(..) | Edit::AddLink { .. } | Edit::RemoveLink(_) => {
+            unreachable!()
+        }
     };
     let link = list
         .get_mut(i)
@@ -165,20 +170,33 @@ fn apply_to_value(map: &mut Map<String, Value>, edit: &Edit) -> Result<()> {
     Ok(())
 }
 
-fn apply_to_yaml(yaml: &str, edit: &Edit, is_empty: bool) -> Option<String> {
-    if is_empty {
+/// `before` is the parsed form of `yaml`.
+fn apply_to_yaml(yaml: &str, edit: &Edit, before: &Map<String, Value>) -> Option<String> {
+    if before.is_empty() {
         // Nothing but blank lines and comments: there is no mapping to edit, so start one below.
         let seed = match edit {
-            Edit::Set(key, _) => format!("{key}: x\n"),
+            Edit::Set(key, _) | Edit::SetList(key, _) => format!("{key}: x\n"),
             _ => "links:\n".to_string(),
         };
-        return Some(format!("{yaml}{}", apply_to_yaml(&seed, edit, false)?));
+        let parsed = parse_yaml(&seed).ok()?;
+        return Some(format!("{yaml}{}", apply_to_yaml(&seed, edit, &parsed)?));
     }
     let doc = Document::from_str(yaml).ok()?;
     let map = doc.as_mapping()?;
     let link = |i: usize| map.get_sequence("links")?.get(i)?.as_mapping().cloned();
     match edit {
         Edit::Set(key, value) => map.set(*key, value.as_str()),
+        Edit::SetList(key, values) => {
+            let old = before.get(*key).and_then(Value::as_array);
+            match (old, map.get_sequence(*key)) {
+                (Some(old), Some(list)) => set_items(&list, old, values),
+                _ => {
+                    let list = Sequence::new_pending_block();
+                    set_items(&list, &[], values);
+                    map.set(*key, list);
+                }
+            }
+        }
         Edit::AddLink { to, label } => {
             let item = Document::from_str("to: x\n").ok()?;
             let item = item.as_mapping()?;
@@ -208,6 +226,22 @@ fn apply_to_yaml(yaml: &str, edit: &Edit, is_empty: bool) -> Option<String> {
         }
     }
     Some(doc.to_string())
+}
+
+/// Replaces only the entries between the first and the last difference, so that the others keep their
+/// quotes and comments.
+fn set_items(list: &Sequence, old: &[Value], new: &[String]) {
+    let start = old.iter().zip(new).take_while(|(a, b)| a == b).count();
+    let (old, new) = (&old[start..], &new[start..]);
+    let same_end = old.iter().rev().zip(new.iter().rev());
+    let end = same_end.take_while(|(a, b)| a == b).count();
+    for (i, value) in new[..new.len() - end].iter().enumerate() {
+        list.insert(start + i, value.as_str());
+    }
+    // After the new ones are in: a list that is empty in between would lose its style.
+    for _ in end..old.len() {
+        list.remove(start + new.len() - end);
+    }
 }
 
 #[cfg(test)]
@@ -374,6 +408,72 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn set_list(values: &[&str]) -> Edit {
+        Edit::SetList("tech", values.iter().map(|v| v.to_string()).collect())
+    }
+
+    #[test]
+    fn lists_can_be_set_from_any_starting_point() {
+        let awkward = [
+            "404",
+            "true",
+            "null",
+            "*.md",
+            "@scope/pkg",
+            "a: b",
+            "[x]",
+            "# h",
+            "- x",
+            "C#",
+            "a, b",
+            "it's \"q\"",
+        ];
+        for tech in [
+            "",
+            "tech:\n",
+            "tech: ~\n",
+            "tech: []\n",
+            "tech: [a, \"b\"]\n",
+            "tech: text\n",
+            "tech: [1, {a: b}]\n",
+            "tech:\n- a\n- b\n",
+            "tech:\n  - a # x\n\n  # y\n  - b\n",
+        ] {
+            for eol in ["\n", "\r\n"] {
+                for values in [&awkward[..], &["b"], &["a", "new", "b"], &[]] {
+                    let text =
+                        format!("---\nid: a\n{tech}z: 1 # keep\n---\nbody\n").replace('\n', eol);
+                    let out = edit(&text, &[set_list(values)]).unwrap();
+                    let map = parse(&out).unwrap();
+                    assert_eq!(map["tech"], json!(values));
+                    assert!(out.contains(&format!("z: 1 # keep{eol}")), "{out:?}");
+                    assert!(out.ends_with(&format!("---{eol}body{eol}")));
+                    if eol == "\r\n" {
+                        assert_eq!(
+                            out.matches('\n').count(),
+                            out.matches("\r\n").count(),
+                            "{out:?}"
+                        );
+                    }
+                }
+            }
+        }
+        let out = edit("---\n# c\n---\n", &[set_list(&["a", "b"])]).unwrap();
+        assert_eq!(out, "---\n# c\ntech:\n  - a\n  - b\n---\n");
+    }
+
+    #[test]
+    fn list_entries_that_stay_are_not_rewritten() {
+        let text =
+            "---\ntech:\n  - 'A'   # first\n  # about b\n  - \"B\"\n  - \"C\" # last\nz: 1\n---\n";
+        let out = edit(text, &[set_list(&["A", "B", "B2", "C"])]).unwrap();
+        assert_eq!(out, text.replace("  - \"C\"", "  - B2\n  - \"C\""));
+        let out = edit(text, &[set_list(&["A", "B"])]).unwrap();
+        assert_eq!(out, text.replace("  - \"C\" # last\n", ""));
+        let out = edit(text, &[set_list(&["A", "B", "C"])]).unwrap();
+        assert_eq!(out, text);
     }
 
     #[test]

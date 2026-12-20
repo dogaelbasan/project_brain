@@ -13,6 +13,7 @@ import {
 import { Editor } from "./Editor";
 import { Issues, WarningBadge } from "./Issues";
 import { MarkdownView } from "./MarkdownView";
+import { Tags } from "./Tags";
 
 export type EditMode = "text" | "details" | null;
 
@@ -98,7 +99,9 @@ export function Panel({ file, editing, snapshot, actions }: Props) {
                 <button onClick={() => actions.setEditing("text")}>Edit file</button>
               )}
               {file.kind !== "brain" && (
-                <button onClick={() => actions.setEditing("details")}>Edit title and summary</button>
+                <button onClick={() => actions.setEditing("details")}>
+                  {file.kind === "section" ? "Edit details" : "Edit title and summary"}
+                </button>
               )}
               {file.kind === "section" && section && (
                 <>
@@ -132,6 +135,12 @@ export function Panel({ file, editing, snapshot, actions }: Props) {
 
           {file.kind !== "brain" && (
             <p className="summary">{(doc ?? section)?.summary ?? "No summary"}</p>
+          )}
+          {file.kind === "section" && section && (
+            <>
+              <Tags tech={section.tech} />
+              <Paths paths={section.paths} />
+            </>
           )}
 
           {usable && <Content file={file} snapshot={snapshot} onOpen={actions.open} />}
@@ -183,6 +192,19 @@ function Content({
 
   if (error) return <p className="error">{error}</p>;
   return view && <MarkdownView text={view.body} file={file} snapshot={snapshot} onOpen={onOpen} />;
+}
+
+function Paths({ paths }: { paths: string[] }) {
+  if (paths.length === 0) return null;
+  return (
+    <ul className="paths" aria-label="Code paths">
+      {paths.map((path, i) => (
+        <li key={i}>
+          <code>{path}</code>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function Docs({ section, actions }: { section: Section; actions: PanelActions }) {

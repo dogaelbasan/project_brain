@@ -224,6 +224,28 @@ code,
   -webkit-line-clamp: 3;
 }
 
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  max-width: 100%;
+  padding: 0 6px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
 .react-flow__handle.link-source {
   width: 12px;
   height: 12px;
@@ -301,6 +323,13 @@ code,
 
 .summary {
   color: var(--muted);
+}
+
+.paths {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
 }
 
 .list {
@@ -399,7 +428,8 @@ dialog small {
   overflow-y: auto;
 }
 
-.summary-input {
+.summary-input,
+.list-input {
   height: 80px;
   resize: vertical;
 }
