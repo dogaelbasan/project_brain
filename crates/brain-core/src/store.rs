@@ -174,6 +174,12 @@ impl Brain {
 
     // ---- Reading ----
 
+    /// How many sections there are, without reading them.
+    pub fn section_count(&self) -> Result<usize> {
+        let entries = self.list(&[SECTIONS_DIR])?;
+        Ok(entries.iter().filter(|(_, is_dir)| *is_dir).count())
+    }
+
     /// Reads and validates the whole folder. Problems end up in the snapshot, not in an error.
     pub fn snapshot(&self) -> Result<Snapshot> {
         Ok(Snapshot::build(&self.read_raw()?))

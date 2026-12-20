@@ -111,6 +111,7 @@ fn reads_a_valid_brain() {
     let s = p.brain.snapshot().unwrap();
     assert!(s.brain.exists);
     assert_eq!(s.sections.len(), 2);
+    assert_eq!(p.brain.section_count().unwrap(), 2);
     let auth = &s.sections[0];
     assert_eq!(auth.title.as_deref(), Some("Auth"));
     assert_eq!(auth.links[0].to.as_deref(), Some("db"));
