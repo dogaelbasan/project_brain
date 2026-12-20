@@ -43,12 +43,13 @@ npm run tauri build    # build the app for your operating system, into target/re
 
 Open the root folder of a project, the one that contains `project_brain/`.
 
-- **Diagram:** drag sections to arrange them. Positions are saved in `project_brain/.layout.json`.
-- **Read:** click a section to see its overview, detail docs and links.
+- **Diagram:** each section shows its summary and the technologies it uses. Drag sections to arrange
+  them. Positions are saved in `project_brain/.layout.json`.
+- **Read:** click a section to see its technologies, code paths, overview, detail docs and links.
 - **Link:** drag from the circle on the right edge of a section to another section. Click a line to
   change its label or remove it.
-- **Edit:** change the title and summary, or the whole file with a preview. If the file changed on
-  disk in the meantime, the app asks before it overwrites anything.
+- **Edit:** change the title, summary, technologies and paths, or the whole file with a preview. If the
+  file changed on disk in the meantime, the app asks before it overwrites anything.
 - **Reload:** reads the folder again after an agent has changed it.
 
 Problems in the files, such as broken links or invalid frontmatter, appear as warnings on the item

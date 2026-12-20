@@ -8,7 +8,7 @@ Work through the steps in order. This file contains the complete format, so you 
 
 - In the project, write only inside `project_brain/`. The one exception is the pointer in step 5.
 - If `project_brain/` already exists, update it: correct what is wrong, add what is missing, and keep
-  text that is still true.
+  text that is still true. If its sections don't have the structure described here, move that text into it.
 - Leave `project_brain/.layout.json` alone if it exists. It belongs to the project_brain app.
 
 ## Step 1: Explore the project
@@ -30,6 +30,9 @@ A section covers one responsibility, such as "authentication", "payments" or "bu
 
 - Choose by responsibility. Don't mirror the folder tree: one section can cover several folders, and
   one folder can belong to several sections.
+- Name each section after what the product does there, in words its users or developers would use:
+  "Payments" or "Authentication", not "services", "utils" or "src/lib". Name work around the product after
+  the task, like "Build and release". The id follows the title.
 - Ask what someone would need to understand to make a change. Things that change together belong in
   the same section.
 - Most projects need 4 to 12 sections. A very small project can have fewer.
@@ -45,8 +48,22 @@ label, such as "reads users" or "sends events to".
 Follow the [format](#format) exactly. Write the detail docs first, then each `SECTION.md`, then
 `BRAIN.md`, because each level summarizes the one below it.
 
-Use a detail doc for anything that only some readers of a section need: a data model, a protocol, a
-tricky algorithm, a list of endpoints. A section that fits in its `SECTION.md` needs no detail docs.
+Opening one `SECTION.md` must tell an agent everything it needs to start working in that area, and give
+a new developer the same picture without digging through files. So every `SECTION.md` has `tech` and `paths`
+in its frontmatter and these parts in its body, with exactly these headings, in this order:
+
+1. `## What it does`: 2 to 4 sentences in plain language that a new developer can follow. Say what it is
+   good for, not how it is built.
+2. `## Tech`: each technology, library or external service used here, and what it is used for.
+3. `## How it works`: the main flow, step by step, from what triggers it to what comes out.
+4. `## Key files`: the paths that matter most, with one line about the role of each.
+5. `## Connections`: one line for each section that this one links to or that links to this one, saying
+   why this section depends on it or is used by it.
+
+Keep the heading of a part that has nothing to list, and say so in one sentence.
+
+Anything deeper goes into detail docs: a data model, a protocol, a tricky algorithm, a list of endpoints.
+A section that fits in its `SECTION.md` needs no detail docs.
 
 Rules for the content:
 
@@ -77,6 +94,11 @@ Check every point against the files on disk, and fix what fails:
 - [ ] The `id` in every `SECTION.md` equals its folder name.
 - [ ] Every `SECTION.md` and detail doc has valid YAML frontmatter with all required fields, and none of
       them is empty.
+- [ ] Every section is named after what the product does, not after a folder.
+- [ ] Every `SECTION.md` has `tech` and `paths`, and the five headings in the right order above the docs
+      block. Every entry in `tech` is explained under `## Tech`.
+- [ ] `## Connections` covers every link from and to the section, and nothing else.
+- [ ] Every entry in `paths` exists.
 - [ ] Every `to` in `links` is the id of another existing section. No section links to itself or
       twice to the same target.
 - [ ] The index in `BRAIN.md` has exactly one line per section, sorted by id, with the same titles and
@@ -153,13 +175,23 @@ a quote and `\\` for a backslash.
 | `id`      | yes      | The section id. Equals the folder name.                       |
 | `title`   | yes      | Short human-readable name.                                    |
 | `summary` | yes      | One sentence.                                                 |
+| `tech`    | yes      | List of the technologies, libraries and external services used here. |
+| `paths`   | yes      | List of the files and folders this section covers.            |
 | `links`   | no       | List of links to other sections. Leave it out if there are none. |
+
+`tech` holds short names like `Stripe` or `PostgreSQL`, without versions or explanations. List what someone
+has to know to work here, including the main language or framework, and not every small dependency. The
+app shows these names as tags, the first ones most prominently, so put the most important first.
+
+`paths` are relative to the project root, with forward slashes and without wildcards. Name a folder
+(`src/auth/`) if the section covers all of it, and single files otherwise. Paths of different sections
+may overlap.
 
 Each entry in `links` has `to` (required, the id of another section) and `label` (optional, short
 text). Links have a direction and are stored only in the section they start from. Don't add a second link
 to the target just to mirror the first.
 
-The body says what the section covers and contains the docs block: one line per detail doc between
+The body has the five parts from step 3, followed by the docs block: one line per detail doc between
 two markers. The text may link to other brain files with relative paths, but prefer `links`: when a
 section or doc is renamed in the app, only `links` and the generated lists are updated.
 
@@ -168,13 +200,46 @@ section or doc is renamed in the app, only `links` and the generated lists are u
 id: "auth"
 title: "Authentication"
 summary: "How users sign in, how sessions are stored and expire, and where permissions are checked."
+tech:
+  - "TypeScript"
+  - "Argon2"
+  - "Redis"
+paths:
+  - "src/auth/"
+  - "src/middleware/require-user.ts"
 links:
   - to: "database"
     label: "reads users"
   - to: "http-api"
 ---
 
-Sign-in starts in `src/auth/login.ts`, which checks the password and creates a session ...
+## What it does
+
+Lets people sign in with an email address and a password, and keeps them signed in for two weeks. Every
+other part of the shop asks this one who the current user is.
+
+## Tech
+
+- **TypeScript**: all code in this section.
+- **Argon2**: hashes passwords.
+- **Redis**: stores the active sessions.
+
+## How it works
+
+1. `login` looks up the user by email address and checks the password hash.
+2. `createSession` stores a session in Redis and returns its token as a cookie.
+3. On later requests, `requireUser` turns the cookie back into a user, or answers with 401.
+
+## Key files
+
+- `src/auth/login.ts`: checks the password and starts a session.
+- `src/auth/session.ts`: creates, reads and expires sessions.
+- `src/middleware/require-user.ts`: protects the endpoints that need a signed-in user.
+
+## Connections
+
+- **Database**: holds the users and their password hashes.
+- **HTTP API**: serves the sign-in endpoints, and calls `requireUser` before every protected one.
 
 <!-- brain:docs:start -->
 - [Password hashing](password-hashing.md): Which algorithm is used and how old hashes are upgraded.
@@ -222,6 +287,9 @@ Replace the parts in angle brackets and the example entries. Copy the rest as it
 
 - `SECTION.md` and detail docs start with YAML frontmatter. Put values in double quotes.
 - A section's `id` equals its folder name. `links` point to the ids of other sections.
+- In a `SECTION.md`, `tech` names the technologies used and `paths` the code it covers. The body has the
+  parts What it does, Tech, How it works, Key files and Connections, in this order. Keep all of them
+  up to date, and put anything deeper into a detail doc.
 - The lists between the `brain:` marker lines repeat titles and summaries from the frontmatter. When you
   add, rename or remove a file, or change a title or summary, update the matching list: sections in
   this file, detail docs in their `SECTION.md`. Keep the marker lines and the sort order.

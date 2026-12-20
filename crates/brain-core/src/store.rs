@@ -44,6 +44,9 @@ Describe the project here in a few sentences.
 
 - `SECTION.md` and detail docs start with YAML frontmatter. Put values in double quotes.
 - A section's `id` equals its folder name. `links` point to the ids of other sections.
+- In a `SECTION.md`, `tech` names the technologies used and `paths` the code it covers. The body has the
+  parts What it does, Tech, How it works, Key files and Connections, in this order. Keep all of them
+  up to date, and put anything deeper into a detail doc.
 - The lists between the `brain:` marker lines repeat titles and summaries from the frontmatter. When you
   add, rename or remove a file, or change a title or summary, update the matching list: sections in
   this file, detail docs in their `SECTION.md`. Keep the marker lines and the sort order.

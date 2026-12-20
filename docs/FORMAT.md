@@ -64,25 +64,80 @@ something else, such as `404`, `true` or `null`, need quotes.
 | `id`      | yes      | The section id. Equals the folder name.                        |
 | `title`   | yes      | Non-empty string.                                              |
 | `summary` | yes      | Non-empty string: one sentence.                                |
-| `links`   | no       | List of links to other sections. Missing and empty mean none.  |
+| `tech`    | no       | List of non-empty strings: short names of the technologies used here, like `PostgreSQL`. |
+| `paths`   | no       | List of non-empty strings: the files and folders this section covers. |
+| `links`   | no       | List of links to other sections.                               |
+
+For the optional lists, missing and empty both mean none.
+
+`paths` are relative to the project root, use forward slashes, and name a folder to cover everything in
+it. The app shows them but doesn't check that they exist, because it reads nothing outside
+`project_brain/`.
 
 The folder name is the identity of a section. If `id` differs from it, that is a problem to fix in
 the file; links still resolve against the folder name.
 
-The body says what the section covers and contains the generated [docs block](#docs-block).
+The title names what this part of the product does, like "Payments", and not a folder.
+
+### Body
+
+The body has these parts, in this order, followed by the generated [docs block](#docs-block):
+
+| Heading           | Content                                                                       |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `## What it does` | Plain language, 2 to 4 sentences that a new developer can follow.             |
+| `## Tech`         | Each technology, library or external service used here, and what it is used for. |
+| `## How it works` | The main flow, step by step.                                                  |
+| `## Key files`    | The most important files, with one line about the role of each.               |
+| `## Connections`  | For each section linked in either direction: why this one depends on it, or is used by it. |
+
+Anything deeper goes into detail docs. Together, the parts must tell an agent everything it needs to work
+in this area. A part with nothing to list keeps its heading and says so.
+
+This is a standard for the authors of a brain. The app doesn't enforce it, and a section created in
+the app starts with an empty body.
 
 ```markdown
 ---
 id: auth
 title: Authentication
 summary: Signs users in and issues the session tokens every other section relies on.
+tech:
+  - Argon2
+  - Redis
+paths:
+  - src/auth/
 links:
   - to: database
     label: reads users
   - to: http-api
 ---
 
-Covers password sign-in, session creation and session expiry.
+## What it does
+
+Lets people sign in with an email address and a password, and keeps them signed in for two weeks. Every
+other part of the shop asks this one who the current user is.
+
+## Tech
+
+- **Argon2** hashes passwords.
+- **Redis** stores the active sessions.
+
+## How it works
+
+1. `login` looks up the user and checks the password hash.
+2. `createSession` stores a session in Redis and returns its token as a cookie.
+3. On later requests, `requireUser` turns the cookie back into a user, or answers with 401.
+
+## Key files
+
+- `src/auth/login.ts`: checks the password and starts a session.
+- `src/auth/session.ts`: creates, reads and expires sessions.
+
+## Connections
+
+- **Database**: holds the users and their password hashes.
+- **HTTP API**: serves the sign-in endpoints, and calls `requireUser` before every protected one.
 
 <!-- brain:docs:start -->
 - [Session lifecycle](session-lifecycle.md): How sessions are created, refreshed and expired.
@@ -229,6 +284,7 @@ None of these stop the rest of the folder from loading. Each is reported on the 
 | `BRAIN.md`   | missing or unreadable; index markers not valid; index out of date              |
 | Section      | folder name breaks the naming rules; `SECTION.md` missing or unreadable        |
 | Section      | frontmatter missing or malformed; `id`, `title` or `summary` missing or not a non-empty string; `id` differs from the folder name |
+| Section      | `tech` or `paths` is not a list, or has an entry that is not a non-empty string |
 | Section      | docs markers not valid; docs block out of date                                 |
 | Link         | `links` is not a list; an entry has no `to`; `label` is not a string           |
 | Link         | target does not exist; target is the section itself; target is linked twice    |
