@@ -1,0 +1,28 @@
+# Settings for cargo-about, which `npm run notices` uses to list the licenses of the Rust crates in the app.
+accepted = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "BSL-1.0",
+  "CC0-1.0",
+  "0BSD",
+  "MPL-2.0",
+  "CDLA-Permissive-2.0",
+  "Unlicense",
+]
+# The platforms the release workflow builds for.
+targets = [
+  "aarch64-apple-darwin",
+  "x86_64-apple-darwin",
+  "x86_64-pc-windows-msvc",
+  "x86_64-unknown-linux-gnu",
+]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+# Leaves out this repository's own crates, which are covered by LICENSE.
+private = { ignore = true }

@@ -59,6 +59,20 @@ tried. Changes to file logic need a test; most belong in `crates/brain-core/test
 The same checks are in `.github/workflows/ci.yml`. The workflow is started by hand for now and doesn't run on
 pull requests.
 
+## Dependencies and notices
+
+`THIRD_PARTY_NOTICES.md` lists the licenses of all npm packages and Rust crates that are built into the app, and is
+bundled with it. After adding, removing or updating a dependency, generate it again from the repository root:
+
+```sh
+cargo install --locked --features cli cargo-about   # once
+npm run notices
+```
+
+The script asks Vite which packages end up in the frontend bundle, and cargo-about which crates are compiled
+into the app for the targets in `about.toml`. If cargo-about stops because a crate has a license that isn't in
+the `accepted` list of `about.toml`, check that license before you add it there.
+
 ## Keep these in step
 
 - **The format** is written down three times: in `docs/FORMAT.md`, in `BRAIN_SETUP.md` and in `crates/brain-core`. A

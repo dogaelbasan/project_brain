@@ -10,6 +10,7 @@ tech:
   - "ESLint"
   - "Prettier"
   - "GitHub Actions"
+  - "cargo-about"
 paths:
   - "package.json"
   - "Cargo.toml"
@@ -19,6 +20,9 @@ paths:
   - "eslint.config.js"
   - ".prettierrc.json"
   - ".github/workflows/ci.yml"
+  - "about.toml"
+  - "scripts/notices.mjs"
+  - "THIRD_PARTY_NOTICES.md"
   - "index.html"
   - "crates/brain-core/tests/"
 links:
@@ -40,6 +44,7 @@ download. The app has been tested only on macOS with Apple Silicon.
 - **Tauri CLI** (`@tauri-apps/cli`): starts both sides together and packages the app.
 - **ESLint** and **Prettier**: lint and format the frontend. Clippy and rustfmt do this for Rust.
 - **GitHub Actions**: runs all checks on macOS, Windows and Linux when someone starts the workflow.
+- **cargo-about**: lists the licenses of the Rust crates for the notices file.
 
 ## How it works
 
@@ -56,6 +61,7 @@ download. The app has been tested only on macOS with Apple Silicon.
 | `cargo test --workspace`                 | Runs all Rust tests.                                    |
 | `cargo clippy --workspace --all-targets` | Lints the Rust code.                                    |
 | `cargo fmt --check`                      | Checks the format of the Rust code.                     |
+| `npm run notices`                        | Writes `THIRD_PARTY_NOTICES.md`. Needs cargo-about.     |
 
 3. In development, Tauri runs `npm run dev` and loads the page from port 1420. Vite is set to fail if that port is
    taken (`strictPort`), because Tauri expects exactly this one. Vite doesn't watch the Rust folders or
@@ -84,6 +90,13 @@ There are no tests for the frontend or the Tauri commands.
 (`workflow_dispatch`). Prettier skips Markdown, which is wrapped by hand, and `.gitattributes`
 keeps line endings the same on Windows, where the format check would fail otherwise.
 
+### Notices
+
+- `THIRD_PARTY_NOTICES.md` lists the license of every npm package and Rust crate that is built into the app, and is
+  bundled with it as a resource. `scripts/notices.mjs` writes it: Vite reports the packages in the frontend
+  bundle, and cargo-about the crates for the four release targets in `about.toml`, without build and dev
+  dependencies. Run `npm run notices` after changing dependencies.
+
 ## Key files
 
 - `package.json`: frontend packages and scripts.
@@ -92,6 +105,7 @@ keeps line endings the same on Windows, where the format check would fail otherw
 - `src-tauri/tauri.conf.json`: connects both builds.
 - `eslint.config.js` and `.prettierrc.json`: rules for the frontend code.
 - `.github/workflows/ci.yml`: the checks that run on all three systems.
+- `scripts/notices.mjs` and `about.toml`: generate `THIRD_PARTY_NOTICES.md`.
 - `CONTRIBUTING.md`: the same checks for people, and the rules for commits.
 - `crates/brain-core/tests/store.rs`: the main test suite.
 
