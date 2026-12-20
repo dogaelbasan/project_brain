@@ -71,8 +71,9 @@ one that closes the window. Quitting from the Dock or by logging out still skips
 
 - A folder gets on the list only through the folder picker, which is opened from Rust. `open_project` and
   `count_sections` refuse any path that isn't on the list, so the frontend can't open arbitrary folders.
-- `src-tauri/capabilities/default.json` grants Tauri's core defaults and destroying the window. The frontend
-  has no direct access to files or dialogs.
+- `src-tauri/capabilities/default.json` grants only what the close confirmation needs: listening to events,
+  stopping to listen, and destroying the window. The app's own commands need no permission. The frontend has
+  no direct access to files or dialogs.
 - The content security policy in `src-tauri/tauri.conf.json` allows the app's own files and calls to Tauri,
   and no other network access.
 
