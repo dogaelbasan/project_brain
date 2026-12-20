@@ -45,8 +45,9 @@ asks before it throws away anything that has not been saved.
 ## How it works
 
 1. `App` in `src/App.tsx` holds everything that is shared: the project, the open file and its edit mode, the
-   current dialog and an error banner. With no project open, it shows `Home` with a card for each saved project. For a
-   project without a brain, `Setup` shows what to tell a coding agent, and looks for the brain again on request.
+   current dialog and an error banner. With no project open, it shows `Home` with a card for each saved project.
+   Removing a card asks first, and says that no files are deleted. For a project without a brain, `Setup` shows
+   what to tell a coding agent, and looks for the brain again on request.
 2. Clicking a section opens `Panel`. It shows the technologies, paths, warnings, rendered body, docs and links
    of the section, and reads the file again after every new snapshot.
 3. `Editor` edits either the whole file or only the values in its frontmatter (title and summary, and for

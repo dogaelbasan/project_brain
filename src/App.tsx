@@ -275,6 +275,7 @@ export default function App() {
           onNew={() => report(newProject())}
           onOpen={(path) => report(api.openProject(path).then(show))}
           report={report}
+          ask={ask}
         />
       )}
       {project && !snapshot && <Setup project={project} onCheck={checkAgain} />}

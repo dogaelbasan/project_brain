@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type SavedProject } from "../api";
+import type { DialogSpec } from "./FormDialog";
 
 interface Props {
   onNew: () => void;
   onOpen: (path: string) => void;
   /** Shows the message of a failed action. */
   report: (action: Promise<void>) => void;
+  /** Opens a dialog. */
+  ask: (spec: DialogSpec) => void;
 }
 
 /** The first screen: all saved projects, and a button to add one. */
-export function Home({ onNew, onOpen, report }: Props) {
+export function Home({ onNew, onOpen, report, ask }: Props) {
   const [projects, setProjects] = useState<SavedProject[] | null>(null);
   const load = useCallback(() => api.savedProjects().then(setProjects), []);
   useEffect(() => report(load()), [load, report]);
@@ -34,7 +37,14 @@ export function Home({ onNew, onOpen, report }: Props) {
             key={project.path}
             project={project}
             onOpen={() => onOpen(project.path)}
-            onRemove={() => report(api.removeProject(project.path).then(load))}
+            onRemove={() =>
+              ask({
+                title: `Remove ${project.name} from the list?`,
+                message: `This only removes the project from this list. No files are deleted: the folder ${project.path} stays as it is, and you can add it again with New project.`,
+                submit: "Remove from list",
+                onSubmit: () => api.removeProject(project.path).then(load),
+              })
+            }
           />
         ))}
       </ul>
@@ -82,7 +92,7 @@ function Card({
         className="card-remove"
         onClick={onRemove}
         aria-label={`Remove ${name} from the list`}
-        title="Remove from the list. No files are deleted."
+        title="Remove from the list"
       >
         {missing ? "Remove" : "✕"}
       </button>
