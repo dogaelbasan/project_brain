@@ -15,7 +15,7 @@ summary: "How sections without a saved position are placed, and how links are dr
 
 `NODE_WIDTH` and `NODE_HEIGHT` in the same file are used for the layout, the node elements and the link
 geometry. Links are computed from these constants and not from the rendered size, so a node has to stay
-exactly this big.
+exactly this big. The height leaves room for three lines of summary and two rows of tags.
 
 ## Drawing links
 

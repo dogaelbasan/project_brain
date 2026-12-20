@@ -12,11 +12,11 @@ The commands are functions in `src-tauri/src/commands.rs`. Except where noted, e
 | `pick_project`                                     | Shows the folder dialog and opens the choice. Returns `None` if cancelled. |
 | `open_recent`                                      | Opens a path, only if it is on the recent list. |
 | `reload`                                           | Reads the open project again.                   |
-| `read_file`                                        | Returns a `FileView`: full text, body, title, summary. |
+| `read_file`                                        | Returns a `FileView`: full text, body, title, summary, tech and paths. |
 | `preview_body`                                     | Returns the part of an unsaved text to preview. Needs no open project. |
-| `save_file`, `update_fields`                       | Save a whole file, or only its title and summary. |
+| `save_file`, `update_fields`                       | Save a whole file, or only the frontmatter values in `Fields`. |
 | `repair_index`, `repair_docs`                      | Repair a generated list.                        |
-| `create_section`, `rename_section`, `delete_section` | Manage section folders.                       |
+| `create_section`, `rename_section`, `delete_section` | Manage section folders. Renaming and deleting also update the links in other sections. |
 | `create_doc`, `rename_doc`, `delete_doc`           | Manage detail docs.                             |
 | `add_link`, `relabel_link`, `remove_link`          | Edit `links` in the section a link starts from. |
 | `save_positions`                                   | Stores diagram positions.                       |
