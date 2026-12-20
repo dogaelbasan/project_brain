@@ -13,8 +13,9 @@ Please report security problems privately, as described in [SECURITY.md](SECURIT
   the project itself defines.
 
 Some things are left out on purpose: the app doesn't contain or call an AI model, has no accounts and no sync,
-and reads and writes only inside the `project_brain/` folder of the open project (its list of recent
-projects is the one exception).
+and reads and writes only inside the `project_brain/` folder of the open project. The only two exceptions
+are its own list of projects, and `BRAIN_SETUP.md` in the root of a folder that the user has just chosen with
+New project.
 
 ## Development setup
 
@@ -32,7 +33,7 @@ Changes in the Rust code rebuild and restart the running app, and unsaved edits 
 | Path                | Contents                                                                |
 | ------------------- | ----------------------------------------------------------------------- |
 | `crates/brain-core` | Parsing, validation and all changes to files. Does not depend on Tauri. |
-| `src-tauri`         | The Tauri app: commands for the frontend, and the recent projects list. |
+| `src-tauri`         | The Tauri app: commands for the frontend, and the list of projects.     |
 | `src`               | The React frontend.                                                     |
 | `docs/FORMAT.md`    | The definition of the file format.                                      |
 | `BRAIN_SETUP.md`    | The prompt for coding agents.                                           |

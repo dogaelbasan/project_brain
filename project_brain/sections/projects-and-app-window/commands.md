@@ -4,13 +4,17 @@ summary: "Every command the frontend can call, what it does and returns, and the
 ---
 
 The commands are functions in `src-tauri/src/commands.rs`. Except where noted, each returns a
-`ProjectView`: the project's name, its path and a fresh snapshot.
+`ProjectView`: the project's name, its path, a fresh snapshot, and for a project without a brain, the state of
+its `BRAIN_SETUP.md`.
 
 | Commands                                           | What they do                                    |
 | -------------------------------------------------- | ----------------------------------------------- |
-| `recent_projects`                                  | Returns the recent projects whose folder still exists. |
-| `pick_project`                                     | Shows the folder dialog and opens the choice. Returns `None` if cancelled. |
-| `open_recent`                                      | Opens a path, only if it is on the recent list. |
+| `saved_projects`                                   | Returns the projects on the home screen, and whether their folders exist. |
+| `count_sections`                                   | Returns the number of sections of a saved project, or `None` if it has no brain. |
+| `remove_project`                                   | Takes a project off the list and returns nothing. |
+| `new_project`                                      | Shows the folder picker, saves and opens the choice, and copies the setup prompt if needed. Returns `None` if cancelled. |
+| `open_project`                                     | Opens a path, only if it is on the list.        |
+| `replace_setup_file`                               | Replaces another file named `BRAIN_SETUP.md` in the folder that was just chosen. |
 | `reload`                                           | Reads the open project again.                   |
 | `read_file`                                        | Returns a `FileView`: full text, body, title, summary, tech and paths. |
 | `preview_body`                                     | Returns the part of an unsaved text to preview. Needs no open project. |

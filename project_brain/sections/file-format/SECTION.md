@@ -23,7 +23,8 @@ follows it to create or update the folder.
 
 ## How it works
 
-1. A user copies `BRAIN_SETUP.md` into their project and asks their agent to follow it.
+1. A user gets `BRAIN_SETUP.md` into their project, with New project in the app or by copying it, and asks their
+   agent to follow it.
 2. The agent explores the code, chooses sections named after what the product does, and writes the files: a
    `BRAIN.md`, one folder per section with a `SECTION.md`, and optional detail docs.
 3. The agent checks the result and adds a pointer to the `AGENTS.md` or `CLAUDE.md` of the project.
@@ -41,7 +42,7 @@ The files on disk are the only source of truth; the app has no database.
 
 If you change one, change all of them. No test compares the two documents with the code. The app also repeats
 a few rules in its texts, such as the name hint in `src/App.tsx` and the setup steps in
-`src/components/Start.tsx`. The template for `BRAIN.md` exists twice: in `BRAIN_SETUP.md`, and as `STARTER` in
+`src/components/Setup.tsx`. The template for `BRAIN.md` exists twice: in `BRAIN_SETUP.md`, and as `STARTER` in
 `crates/brain-core/src/store.rs` for a `BRAIN.md` that the app creates.
 
 ### Decisions worth knowing

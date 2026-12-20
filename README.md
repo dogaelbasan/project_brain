@@ -33,18 +33,24 @@ screenshot.
 
 ## Quick start
 
-You don't need the app to create or use a brain.
+With the app ([built from source](#build-from-source)):
+
+1. Press **New project** and choose the root folder of your project. The app copies `BRAIN_SETUP.md` into it.
+2. Tell your coding agent the sentence that the app shows.
+3. Press **Check again** when the agent is done. Review what it wrote and commit the `project_brain/` folder.
+
+You don't need the app to create or use a brain. Without it:
 
 1. Copy [BRAIN_SETUP.md](BRAIN_SETUP.md) into the root folder of your project.
 2. Tell your coding agent: "Read BRAIN_SETUP.md and follow it."
 3. Review what it wrote, in the app or in any editor, and commit the `project_brain/` folder.
 
-You can delete `BRAIN_SETUP.md` from your project afterwards. To look at the result as a diagram, build the app
-and open the root folder of your project, the one that contains `project_brain/`.
+You can delete `BRAIN_SETUP.md` from your project afterwards.
 
-In the app, you can:
+The app opens on a home screen with all your projects. In a project, you can:
 
-- **arrange** sections by dragging them. Positions are saved in `project_brain/.layout.json`;
+- **arrange** sections by dragging them. Until you do, the app arranges them to suit the window. Positions are
+  saved in `project_brain/.layout.json`;
 - **read** a section by clicking it, with its technologies, code paths, detail docs and links;
 - **link** sections by dragging from the circle on the right edge of one to another. Click a line to change its
   label or remove it;
@@ -81,8 +87,9 @@ This is an early version, 0.1.0, without a release.
 
 [CHANGELOG.md](CHANGELOG.md) lists what exists so far.
 
-The app reads and writes only inside the `project_brain/` folder of the open project. The one exception is its list
-of recent projects, which is stored in the app's own config folder.
+The app reads and writes only inside the `project_brain/` folder of the open project, with two exceptions: its own
+list of projects, which is stored in the app's config folder, and `BRAIN_SETUP.md`, which it copies into the root
+of a folder you choose with **New project** if that folder has no brain yet.
 
 ## Contributing
 

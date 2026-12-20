@@ -23,7 +23,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Warnings for problems in the files, and a Repair button for generated lists.
 - Protection against lost work: the app asks before it discards unsaved changes, also when the window is
   closed, and before it overwrites a file that has changed on disk.
-- A list of recent projects.
+- A home screen with all projects, the number of their sections, and a way to take a project off the list.
+- New project: for a folder without a brain, the app copies `BRAIN_SETUP.md` into it and shows what to tell a coding
+  agent.
+- Automatic layout: sections without saved positions are arranged in rows that suit the window, with as few
+  crossing links as it can find, and links and labels keep clear of sections where possible.
 - This repository's own `project_brain/` folder as an example.
 
 [Unreleased]: https://github.com/dogaelbasan/project_brain/commits/main

@@ -71,8 +71,8 @@ something else, such as `404`, `true` or `null`, need quotes.
 For the optional lists, missing and empty both mean none.
 
 `paths` are relative to the project root, use forward slashes, and name a folder to cover everything in
-it. The app shows them but doesn't check that they exist, because it reads nothing outside
-`project_brain/`.
+it. The app shows them but doesn't check that they exist, because it never looks at the code of the
+project.
 
 The folder name is the identity of a section. If `id` differs from it, that is a problem to fix in
 the file; links still resolve against the folder name.
@@ -271,8 +271,9 @@ Node positions for the app's diagram, keyed by section id:
 }
 ```
 
-Agents neither read nor write this file. Sections without a position are laid out automatically. If
-the file can't be read as described here, the app shows a warning, lays everything out
+Agents neither read nor write this file. If no section has a position, the app arranges all of them to
+suit the window. Otherwise it places only those without one, next to the sections they are linked to. The
+positions are saved when the user moves a section. If the file can't be read as described here, the app shows a warning, lays everything out
 automatically, and replaces the file the next time a node is moved.
 
 ## Validation

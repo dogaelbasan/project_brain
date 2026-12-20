@@ -17,7 +17,8 @@ paths:
   - "src/components/Issues.tsx"
   - "src/components/MarkdownView.tsx"
   - "src/components/Panel.tsx"
-  - "src/components/Start.tsx"
+  - "src/components/Home.tsx"
+  - "src/components/Setup.tsx"
   - "src/components/Tags.tsx"
 links:
   - to: "projects-and-app-window"
@@ -44,8 +45,8 @@ asks before it throws away anything that has not been saved.
 ## How it works
 
 1. `App` in `src/App.tsx` holds everything that is shared: the project, the open file and its edit mode, the
-   current dialog and an error banner. With no project open, it shows `Start` with the recent projects. For a
-   project without a brain, `NoBrain` explains how to create one with an agent.
+   current dialog and an error banner. With no project open, it shows `Home` with a card for each saved project. For a
+   project without a brain, `Setup` shows what to tell a coding agent, and looks for the brain again on request.
 2. Clicking a section opens `Panel`. It shows the technologies, paths, warnings, rendered body, docs and links
    of the section, and reads the file again after every new snapshot.
 3. `Editor` edits either the whole file or only the values in its frontmatter (title and summary, and for
@@ -80,7 +81,7 @@ between loading the version on disk and overwriting it.
 - `src/components/Editor.tsx`: the text editor and the form, including conflicts.
 - `src/components/FormDialog.tsx`: the one dialog used for all forms and confirmations.
 - `src/components/MarkdownView.tsx`: rendering and link handling.
-- `src/components/Start.tsx`: the screens for no project and for a project without a brain.
+- `src/components/Home.tsx` and `src/components/Setup.tsx`: the screens for no project and for a project without a brain.
 
 ## Connections
 

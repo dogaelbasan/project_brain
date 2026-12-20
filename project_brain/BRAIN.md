@@ -18,10 +18,10 @@ it to a React and TypeScript frontend in `src`. This folder is the brain of the 
 
 <!-- brain:index:start -->
 - `build-and-test` [Build and test](sections/build-and-test/SECTION.md): Required tools, the commands to develop, check and package the app, where build output goes, what the tests cover, and the manual CI workflow.
-- `diagram` [Diagram](sections/diagram/SECTION.md): How sections and links are drawn, arranged, connected and kept in view with React Flow, and when node positions are saved.
+- `diagram` [Diagram](sections/diagram/SECTION.md): How sections and links are drawn, arranged automatically, connected and kept in view with React Flow, and when node positions are saved.
 - `file-changes` [File changes](sections/file-changes/SECTION.md): How brain-core creates, edits, renames and deletes brain files, stays inside the folder, detects conflicts and updates what depends on a change.
 - `file-format` [File format](sections/file-format/SECTION.md): What a project_brain folder contains, which three places define its rules and must change together, and how agents generate and update one.
-- `projects-and-app-window` [Projects and app window](sections/projects-and-app-window/SECTION.md): How the Tauri app opens projects, remembers recent ones, offers brain-core to the frontend as commands, and limits what the window may do.
+- `projects-and-app-window` [Projects and app window](sections/projects-and-app-window/SECTION.md): How the Tauri app keeps a list of projects, sets up new ones, offers brain-core to the frontend as commands, and limits what the window may do.
 - `reading-and-validation` [Reading and validation](sections/reading-and-validation/SECTION.md): How brain-core reads a project_brain folder into one snapshot and reports problems as issues on the item they affect.
 - `viewing-and-editing` [Viewing and editing](sections/viewing-and-editing/SECTION.md): How the React frontend holds its state, shows and edits files, protects unsaved changes, handles conflicts, and renders Markdown safely.
 <!-- brain:index:end -->

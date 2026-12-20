@@ -49,8 +49,8 @@ A problem becomes an `Issue` with a code and a message on the section, link, doc
 Sections and docs with an invalid name are included with `usable: false`. They are shown, but no method opens
 or changes them.
 
-The `paths` of a section are passed on as plain text. Nothing checks whether they exist, because the app reads
-nothing outside `project_brain/`.
+The `paths` of a section are passed on as plain text. Nothing checks whether they exist, because the app never looks
+at the code of a project.
 
 ### Changing the snapshot
 

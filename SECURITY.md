@@ -28,7 +28,7 @@ report whether the problem is confirmed, and when it is fixed.
 The app opens project folders that may come from someone else. It should never
 
 - read or write anything outside the `project_brain/` folder of the open project, apart from its own list of
-  recent projects;
+  projects, and `BRAIN_SETUP.md` in the root of a folder that the user has just chosen with New project;
 - run content from the files it shows, such as HTML or scripts in Markdown;
 - connect to the network.
 

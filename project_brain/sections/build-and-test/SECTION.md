@@ -72,8 +72,9 @@ download. The app has been tested only on macOS with Apple Silicon.
   validation, path safety, conflicts, and every kind of change. Most new behavior belongs here.
 - `crates/brain-core/tests/own_brain.rs` loads this repository's own `project_brain/` and fails if it has any
   problem, so a mistake in these files breaks the tests.
+- `crates/brain-core/tests/setup.rs` checks the rules for copying the setup prompt into a project.
 - Unit tests sit next to the code, for example in `crates/brain-core/src/frontmatter.rs` and
-  `src-tauri/src/recents.rs`.
+  `src-tauri/src/projects.rs`.
 
 There are no tests for the frontend or the Tauri commands.
 
