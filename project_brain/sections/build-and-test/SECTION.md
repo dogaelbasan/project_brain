@@ -1,7 +1,7 @@
 ---
 id: "build-and-test"
 title: "Build and test"
-summary: "Required tools, the commands to develop, check and package the app, where build output goes, what the tests cover, and the manual CI workflow."
+summary: "Required tools, the commands to develop, check and package the app, where build output goes, what the tests cover, the manual CI workflow and the release workflow."
 tech:
   - "npm"
   - "Cargo"
@@ -20,6 +20,7 @@ paths:
   - "eslint.config.js"
   - ".prettierrc.json"
   - ".github/workflows/ci.yml"
+  - ".github/workflows/release.yml"
   - "about.toml"
   - "scripts/notices.mjs"
   - "THIRD_PARTY_NOTICES.md"
@@ -33,8 +34,8 @@ links:
 ## What it does
 
 Covers everything between a fresh copy of the repository and a running app: installing, starting the app while
-developing, running the checks, and building the app for your own computer. There are no installers to
-download. The app has been tested only on macOS with Apple Silicon.
+developing, running the checks, building the app for your own computer, and building the installers for a
+release. The app has been tested by hand only on macOS with Apple Silicon.
 
 ## Tech
 
@@ -43,7 +44,8 @@ download. The app has been tested only on macOS with Apple Silicon.
 - **Vite**: serves the frontend during development and bundles it for a release.
 - **Tauri CLI** (`@tauri-apps/cli`): starts both sides together and packages the app.
 - **ESLint** and **Prettier**: lint and format the frontend. Clippy and rustfmt do this for Rust.
-- **GitHub Actions**: runs all checks on macOS, Windows and Linux when someone starts the workflow.
+- **GitHub Actions**: runs all checks on macOS, Windows and Linux when someone starts the workflow, and builds
+  the installers for a release.
 - **cargo-about**: lists the licenses of the Rust crates for the notices file.
 
 ## How it works
@@ -90,6 +92,16 @@ There are no tests for the frontend or the Tauri commands.
 (`workflow_dispatch`). Prettier skips Markdown, which is wrapped by hand, and `.gitattributes`
 keeps line endings the same on Windows, where the format check would fail otherwise.
 
+### Release
+
+`.github/workflows/release.yml` starts when a tag such as `v0.1.0` is pushed. One job checks that the tag matches
+the version in `src-tauri/tauri.conf.json` and creates a draft release. Then `tauri-action` builds the app for
+macOS on Apple Silicon and Intel, Windows and Linux, and attaches the installers to that draft. Someone checks the
+draft and publishes it by hand. Nothing is signed with a certificate, so no secrets are needed. macOS builds get an
+ad-hoc signature (`signingIdentity: "-"`), without which Macs with Apple Silicon call a downloaded app damaged.
+
+Both workflows pin their actions to commit hashes, with the version in a comment.
+
 ### Notices
 
 - `THIRD_PARTY_NOTICES.md` lists the license of every npm package and Rust crate that is built into the app, and is
@@ -105,6 +117,7 @@ keeps line endings the same on Windows, where the format check would fail otherw
 - `src-tauri/tauri.conf.json`: connects both builds.
 - `eslint.config.js` and `.prettierrc.json`: rules for the frontend code.
 - `.github/workflows/ci.yml`: the checks that run on all three systems.
+- `.github/workflows/release.yml`: builds the installers into a draft release.
 - `scripts/notices.mjs` and `about.toml`: generate `THIRD_PARTY_NOTICES.md`.
 - `CONTRIBUTING.md`: the same checks for people, and the rules for commits.
 - `crates/brain-core/tests/store.rs`: the main test suite.

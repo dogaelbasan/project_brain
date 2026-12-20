@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Automatic layout: sections without saved positions are arranged in rows that suit the window, with as few
   crossing links as it can find, and links and labels keep clear of sections where possible.
 - This repository's own `project_brain/` folder as an example.
+- Installers for macOS (Apple Silicon and Intel), Windows and Linux, built by a release workflow. They are not
+  signed; the README explains how to open them.
 - `THIRD_PARTY_NOTICES.md` with the licenses of the npm packages and Rust crates in the app, included in the
   installers.
 

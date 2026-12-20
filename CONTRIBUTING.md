@@ -73,6 +73,12 @@ The script asks Vite which packages end up in the frontend bundle, and cargo-abo
 into the app for the targets in `about.toml`. If cargo-about stops because a crate has a license that isn't in
 the `accepted` list of `about.toml`, check that license before you add it there.
 
+## Releases
+
+Pushing a tag such as `v0.1.0` starts `.github/workflows/release.yml`. The tag must match the version in
+`src-tauri/tauri.conf.json`. The workflow builds unsigned installers for macOS (Apple Silicon and Intel), Windows
+and Linux and attaches them to a draft release, which a maintainer checks and publishes by hand.
+
 ## Keep these in step
 
 - **The format** is written down three times: in `docs/FORMAT.md`, in `BRAIN_SETUP.md` and in `crates/brain-core`. A
