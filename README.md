@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/logo.svg" alt="The project_brain logo: four brains on a grid of lines" width="120" height="120">
+</p>
+
 # project_brain
 
 Explains a codebase to AI coding agents as linked Markdown files, and shows them as an editable diagram.

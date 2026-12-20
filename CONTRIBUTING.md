@@ -59,7 +59,7 @@ tried. Changes to file logic need a test; most belong in `crates/brain-core/test
 The same checks are in `.github/workflows/ci.yml`. The workflow is started by hand for now and doesn't run on
 pull requests.
 
-## Dependencies and notices
+## Dependencies, notices and icons
 
 `THIRD_PARTY_NOTICES.md` lists the licenses of all npm packages and Rust crates that are built into the app, and is
 bundled with it. After adding, removing or updating a dependency, generate it again from the repository root:
@@ -72,6 +72,13 @@ npm run notices
 The script asks Vite which packages end up in the frontend bundle, and cargo-about which crates are compiled
 into the app for the targets in `about.toml`. If cargo-about stops because a crate has a license that isn't in
 the `accepted` list of `about.toml`, check that license before you add it there.
+
+The app icons in `src-tauri/icons` are generated from `docs/images/logo.svg`:
+
+```sh
+npx tauri icon docs/images/logo.svg
+rm -r src-tauri/icons/android src-tauri/icons/ios   # the app has no mobile version
+```
 
 ## Releases
 

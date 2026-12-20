@@ -32,6 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - This repository's own `project_brain/` folder as an example.
 - Installers for macOS (Apple Silicon and Intel), Windows and Linux, built by a release workflow. They are not
   signed; the README explains how to open them.
+- An app icon, made from the project logo.
 - `THIRD_PARTY_NOTICES.md` with the licenses of the npm packages and Rust crates in the app, included in the
   installers.
 
