@@ -73,12 +73,8 @@ The script asks Vite which packages end up in the frontend bundle, and cargo-abo
 into the app for the targets in `about.toml`. If cargo-about stops because a crate has a license that isn't in
 the `accepted` list of `about.toml`, check that license before you add it there.
 
-The app icons in `src-tauri/icons` are generated from `docs/images/logo.svg`:
-
-```sh
-npx tauri icon docs/images/logo.svg
-rm -r src-tauri/icons/android src-tauri/icons/ios   # the app has no mobile version
-```
+The app icons in `src-tauri/icons` are generated from `docs/images/logo.svg` with `npm run icons`. The macOS
+icon gets a transparent margin like other macOS icons; the others fill the whole square.
 
 ## Releases
 

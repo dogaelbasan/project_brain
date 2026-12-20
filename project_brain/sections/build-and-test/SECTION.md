@@ -23,6 +23,7 @@ paths:
   - ".github/workflows/release.yml"
   - "about.toml"
   - "scripts/notices.mjs"
+  - "scripts/icons.mjs"
   - "THIRD_PARTY_NOTICES.md"
   - "src-tauri/icons/"
   - "docs/images/logo.svg"
@@ -66,7 +67,7 @@ release. The app has been tested by hand only on macOS with Apple Silicon.
 | `cargo clippy --workspace --all-targets` | Lints the Rust code.                                    |
 | `cargo fmt --check`                      | Checks the format of the Rust code.                     |
 | `npm run notices`                        | Writes `THIRD_PARTY_NOTICES.md`. Needs cargo-about.     |
-| `npx tauri icon docs/images/logo.svg`    | Writes the app icons into `src-tauri/icons`.            |
+| `npm run icons`                          | Writes the app icons into `src-tauri/icons`.            |
 
 3. In development, Tauri runs `npm run dev` and loads the page from port 1420. Vite is set to fail if that port is
    taken (`strictPort`), because Tauri expects exactly this one. Vite doesn't watch the Rust folders or
@@ -111,8 +112,10 @@ Both workflows pin their actions to commit hashes, with the version in a comment
   bundled with it as a resource. `scripts/notices.mjs` writes it: Vite reports the packages in the frontend
   bundle, and cargo-about the crates for the four release targets in `about.toml`, without build and dev
   dependencies. Run `npm run notices` after changing dependencies.
-- The icons in `src-tauri/icons` are generated from `docs/images/logo.svg` by `tauri icon`. The mobile icons it also
-  writes are deleted, because the app has no mobile version.
+- The icons in `src-tauri/icons` are generated from `docs/images/logo.svg` by `scripts/icons.mjs`, which runs
+  `tauri icon` and deletes the mobile icons, because the app has no mobile version. For `icon.icns` it places the
+  logo at 824 by 824 pixels in the middle of 1024 by 1024, like the icon body in Apple's template, so that it has
+  the same margin as other macOS icons.
 
 ## Key files
 
@@ -124,7 +127,7 @@ Both workflows pin their actions to commit hashes, with the version in a comment
 - `.github/workflows/ci.yml`: the checks that run on all three systems.
 - `.github/workflows/release.yml`: builds the installers into a draft release.
 - `scripts/notices.mjs` and `about.toml`: generate `THIRD_PARTY_NOTICES.md`.
-- `docs/images/logo.svg`: the source of the app icons.
+- `docs/images/logo.svg` and `scripts/icons.mjs`: the source of the app icons and the script that writes them.
 - `CONTRIBUTING.md`: the same checks for people, and the rules for commits.
 - `crates/brain-core/tests/store.rs`: the main test suite.
 
