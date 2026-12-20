@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { api, toApiError, type FileRef, type Project, type Section } from "./api";
 import { Diagram } from "./components/Diagram";
 import { FormDialog, type DialogSpec, type Field } from "./components/FormDialog";
@@ -47,6 +48,16 @@ export default function App() {
     },
     [ask],
   );
+
+  useEffect(() => {
+    const appWindow = getCurrentWindow();
+    const listening = appWindow.onCloseRequested((event) => {
+      if (!dirty.current) return;
+      event.preventDefault();
+      guard(() => void appWindow.destroy());
+    });
+    return () => void listening.then((stop) => stop());
+  }, [guard]);
 
   const change = useCallback(async (run: () => Promise<Project>) => {
     try {
