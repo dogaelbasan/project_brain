@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "positions": {
+    "build-and-test": {
+      "x": 860.0,
+      "y": 0.0
+    },
+    "diagram": {
+      "x": 0.0,
+      "y": 270.0
+    },
+    "file-changes": {
+      "x": 860.0,
+      "y": 270.0
+    },
+    "file-format": {
+      "x": 645.0,
+      "y": 540.0
+    },
+    "projects-and-app-window": {
+      "x": 430.0,
+      "y": 0.0
+    },
+    "reading-and-validation": {
+      "x": 430.0,
+      "y": 270.0
+    },
+    "viewing-and-editing": {
+      "x": 0.0,
+      "y": 0.0
+    }
+  }
+}

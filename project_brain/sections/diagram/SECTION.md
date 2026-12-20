@@ -49,7 +49,8 @@ with the keyboard is turned off.
 
 After a drag, the positions of all nodes are saved, not only the moved one. Otherwise, sections that were
 placed automatically could jump the next time the layout is computed. They end up in
-`project_brain/.layout.json`, which exists only after the first drag.
+`project_brain/.layout.json`, which exists only after the first drag. This repository has one, with the arrangement
+shown in `README.md`.
 
 Opening the panel makes the diagram narrower. An effect in `Diagram` then shifts the view just enough to show
 the open section. It runs when another section is opened, not while nodes are dragged.

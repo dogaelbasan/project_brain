@@ -6,5 +6,8 @@ src-tauri/gen
 # Generated
 package-lock.json
 
+# Written by the app
+project_brain/.layout.json
+
 # Markdown is wrapped by hand, and some files hold generated lists
 *.md
