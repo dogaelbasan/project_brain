@@ -24,6 +24,9 @@ This repository has its own [project_brain](project_brain/BRAIN.md) folder as an
 
 ## Run the app
 
+> **Tested only on macOS (Apple Silicon).** Version 1 has been run and tested on that platform and no
+> other. Tauri also supports Windows and Linux, so the app may work there, but nobody has tried it.
+
 There are no installers yet, so you build the app from source. You need:
 
 - [Node.js](https://nodejs.org) 20.19 or later in the 20 line, or 22.12 or later;
