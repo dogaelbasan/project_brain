@@ -5,7 +5,6 @@ import {
   Controls,
   EdgeLabelRenderer,
   Handle,
-  MarkerType,
   Position as Side,
   ReactFlow,
   useConnection,
@@ -65,12 +64,16 @@ function center({ x, y }: Position): Position {
   return { x: x + NODE_WIDTH / 2, y: y + NODE_HEIGHT / 2 };
 }
 
-/** Where the line from the center of a node towards `to` leaves the node. */
-function border(from: Position, to: Position): Position {
+/** Links end this far from a node, because the handle on its right edge would hide the arrowhead. */
+const ARROW_GAP = 8;
+
+/** Where the line from the center of a node towards `to` is `gap` pixels outside the node. */
+function border(from: Position, to: Position, gap = 0): Position {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   if (dx === 0 && dy === 0) return from;
-  const scale = 1 / Math.max(Math.abs(dx) / (NODE_WIDTH / 2), Math.abs(dy) / (NODE_HEIGHT / 2));
+  const scale =
+    1 / Math.max(Math.abs(dx) / (NODE_WIDTH / 2 + gap), Math.abs(dy) / (NODE_HEIGHT / 2 + gap));
   return { x: from.x + dx * scale, y: from.y + dy * scale };
 }
 
@@ -89,7 +92,7 @@ function curveBetween(from: Position, to: Position, bend: number): Curve {
     x: (a.x + b.x) / 2 - ((b.y - a.y) / length) * bend,
     y: (a.y + b.y) / 2 + ((b.x - a.x) / length) * bend,
   };
-  return { start: border(a, control), control, end: border(b, control) };
+  return { start: border(a, control), control, end: border(b, control, ARROW_GAP) };
 }
 
 function pointOn({ start, control, end }: Curve, t: number): Position {
@@ -134,7 +137,7 @@ function chooseLabelSpot(curve: Curve, label: string, nodes: Position[]): number
   return [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].find(isFree) ?? 0.5;
 }
 
-function LinkEdgeView({ id, source, target, label, data, markerEnd }: EdgeProps<LinkEdge>) {
+function LinkEdgeView({ id, source, target, label, data }: EdgeProps<LinkEdge>) {
   const from = useInternalNode(source);
   const to = useInternalNode(target);
   if (!from || !to) return null;
@@ -146,16 +149,16 @@ function LinkEdgeView({ id, source, target, label, data, markerEnd }: EdgeProps<
   );
   const { start, control, end } = curve;
   const labelSpot = pointOn(curve, data?.labelAt ?? 0.5);
+  const angle = Math.atan2(end.y - control.y, end.x - control.x);
   return (
     <>
       <BaseEdge
         id={id}
         path={`M ${start.x},${start.y} Q ${control.x},${control.y} ${end.x},${end.y}`}
-        markerEnd={markerEnd}
         interactionWidth={24}
       />
-      {label && (
-        <EdgeLabelRenderer>
+      <EdgeLabelRenderer>
+        {label && (
           <div
             className="edge-label"
             style={{
@@ -164,8 +167,15 @@ function LinkEdgeView({ id, source, target, label, data, markerEnd }: EdgeProps<
           >
             {label}
           </div>
-        </EdgeLabelRenderer>
-      )}
+        )}
+        {/* Not an SVG marker, because labels are drawn on top of those. */}
+        <div
+          className="edge-arrow"
+          style={{
+            transform: `translate(${end.x}px, ${end.y}px) translate(-100%, -50%) rotate(${angle}rad)`,
+          }}
+        />
+      </EdgeLabelRenderer>
     </>
   );
 }
@@ -217,7 +227,6 @@ function buildEdges({ sections }: Snapshot, nodes: SectionNode[]): LinkEdge[] {
         source: id,
         target: link.to,
         label: link.label ?? undefined,
-        markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18 },
         data: { link, bend, labelAt },
       };
     }),

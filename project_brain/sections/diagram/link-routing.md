@@ -23,7 +23,9 @@ React Flow doesn't route these links. `LinkEdgeView` in `src/components/Diagram.
 a quadratic curve between the borders of two nodes:
 
 - `curveBetween` aims from center to center, moves the control point sideways by `bend` pixels, and
-  cuts the curve off where it crosses the node borders.
+  cuts the curve off at the border of the first node and `ARROW_GAP` pixels before the second.
+- The arrowhead is an HTML element in the label layer and not an SVG marker. The gap keeps it clear of the
+  handle on the right edge of a node, and the layer keeps it in front of labels.
 - `chooseBend` samples 24 points on the curve and takes the first candidate bend that runs behind no
   other node. If every candidate does, it takes the first one.
 - `buildEdges` supplies the candidates. A single link tries a straight line first, then growing bends to

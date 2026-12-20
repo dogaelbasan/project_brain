@@ -5,6 +5,7 @@
   --line: #d9dde3;
   --surface: #ffffff;
   --canvas: #f6f7f9;
+  --link: #8a93a0;
   --accent: #2563eb;
   --danger: #b91c1c;
   --warning-text: #854d0e;
@@ -177,7 +178,7 @@ code,
 .react-flow {
   /* The library follows the system theme unless told otherwise. */
   color-scheme: light;
-  --xy-edge-stroke: #8a93a0;
+  --xy-edge-stroke: var(--link);
 }
 
 .react-flow__controls button {
@@ -279,6 +280,18 @@ code,
   text-align: center;
   background: var(--canvas);
   border-radius: 4px;
+  pointer-events: none;
+}
+
+.edge-arrow {
+  position: absolute;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  background: var(--link);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  /* The tip. */
+  transform-origin: 100% 50%;
   pointer-events: none;
 }
 
