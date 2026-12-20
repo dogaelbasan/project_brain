@@ -27,6 +27,13 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "Doga Elbasan",
+    "homepage": "https://github.com/dogaelbasan/project_brain",
+    "copyright": "Copyright (c) 2026 Doga Elbasan",
+    "license": "MIT",
+    "category": "DeveloperTool",
+    "shortDescription": "Explains a codebase to AI coding agents",
+    "longDescription": "Explains a codebase to AI coding agents as linked Markdown files, and shows them as an editable diagram.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

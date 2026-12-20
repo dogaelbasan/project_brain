@@ -2,6 +2,13 @@
   "name": "project-brain",
   "private": true,
   "version": "0.1.0",
+  "description": "Explains a codebase to AI coding agents as linked Markdown files, and shows them as an editable diagram.",
+  "author": "Doga Elbasan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dogaelbasan/project_brain.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
