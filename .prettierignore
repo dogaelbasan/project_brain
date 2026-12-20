@@ -1,0 +1,10 @@
+# Build output
+dist
+target
+src-tauri/gen
+
+# Generated
+package-lock.json
+
+# Markdown is wrapped by hand, and some files hold generated lists
+*.md

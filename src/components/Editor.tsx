@@ -53,6 +53,8 @@ export function Editor({ file, mode, snapshot, onDirty, onSave, onDone }: Props)
     }
   }, [file]);
 
+  // The state is set after the file has been read, not while the effect runs.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => void load(), [load]);
 
   const dirty =

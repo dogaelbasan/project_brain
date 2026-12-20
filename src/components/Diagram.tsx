@@ -266,6 +266,7 @@ export function Diagram({ snapshot, selected, onOpen, onMove, onConnect, onOpenL
       void flow.current.setViewport({ x: x + dx, y: y + dy, zoom }, { duration: 200 });
     }
     // Only when another section is opened, not while nodes are being dragged.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, openIsPlaced]);
 
   return (
