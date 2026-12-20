@@ -1,8 +1,10 @@
 name: CI
 
 # Actions are pinned to commit hashes, with the version in a comment. Update both together.
-# Started by hand for now. Triggers for pushes and pull requests follow when the repository is public.
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:

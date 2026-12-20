@@ -1,7 +1,7 @@
 ---
 id: "build-and-test"
 title: "Build and test"
-summary: "Required tools, the commands to develop, check and package the app, where build output goes, what the tests cover, the manual CI workflow and the release workflow."
+summary: "Required tools, the commands to develop, check and package the app, where build output goes, what the tests cover, the CI workflow and the release workflow."
 tech:
   - "npm"
   - "Cargo"
@@ -47,7 +47,7 @@ release. The app has been tested by hand only on macOS with Apple Silicon.
 - **Vite**: serves the frontend during development and bundles it for a release.
 - **Tauri CLI** (`@tauri-apps/cli`): starts both sides together and packages the app.
 - **ESLint** and **Prettier**: lint and format the frontend. Clippy and rustfmt do this for Rust.
-- **GitHub Actions**: runs all checks on macOS, Windows and Linux when someone starts the workflow, and builds
+- **GitHub Actions**: runs all checks on macOS, Windows and Linux for every push and pull request, and builds
   the installers for a release.
 - **cargo-about**: lists the licenses of the Rust crates for the notices file.
 
@@ -92,8 +92,8 @@ There are no tests for the frontend or the Tauri commands.
 
 ### CI
 
-`.github/workflows/ci.yml` runs the same checks on three systems. For now, it starts only by hand
-(`workflow_dispatch`). Prettier skips Markdown, which is wrapped by hand, and `.gitattributes`
+`.github/workflows/ci.yml` runs the same checks on three systems for every push to `main` and every pull
+request, and can also be started by hand. Prettier skips Markdown, which is wrapped by hand, and `.gitattributes`
 keeps line endings the same on Windows, where the format check would fail otherwise.
 
 ### Release

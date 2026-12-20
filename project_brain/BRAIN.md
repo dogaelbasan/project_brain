@@ -17,7 +17,7 @@ it to a React and TypeScript frontend in `src`. This folder is the brain of the 
 ## Sections
 
 <!-- brain:index:start -->
-- `build-and-test` [Build and test](sections/build-and-test/SECTION.md): Required tools, the commands to develop, check and package the app, where build output goes, what the tests cover, the manual CI workflow and the release workflow.
+- `build-and-test` [Build and test](sections/build-and-test/SECTION.md): Required tools, the commands to develop, check and package the app, where build output goes, what the tests cover, the CI workflow and the release workflow.
 - `diagram` [Diagram](sections/diagram/SECTION.md): How sections and links are drawn, arranged automatically, connected and kept in view with React Flow, and when node positions are saved.
 - `file-changes` [File changes](sections/file-changes/SECTION.md): How brain-core creates, edits, renames and deletes brain files, stays inside the folder, detects conflicts and updates what depends on a change.
 - `file-format` [File format](sections/file-format/SECTION.md): What a project_brain folder contains, which three places define its rules and must change together, and how agents generate and update one.

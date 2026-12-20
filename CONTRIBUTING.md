@@ -56,8 +56,7 @@ cargo test --workspace                                   # Rust tests
 There are no frontend tests, so try changes to the interface in the app and say in the pull request what you
 tried. Changes to file logic need a test; most belong in `crates/brain-core/tests/store.rs`.
 
-The same checks are in `.github/workflows/ci.yml`. The workflow is started by hand for now and doesn't run on
-pull requests.
+The same checks run in `.github/workflows/ci.yml` on macOS, Windows and Linux for every pull request.
 
 ## Dependencies, notices and icons
 
