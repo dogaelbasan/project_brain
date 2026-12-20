@@ -439,6 +439,15 @@ dialog p {
   overflow-wrap: anywhere;
 }
 
+dialog ul {
+  max-height: 30vh;
+  margin: 0;
+  padding-left: 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
 dialog label,
 .editor label {
   display: grid;

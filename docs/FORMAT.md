@@ -245,7 +245,8 @@ Renaming a section changes its folder name, its `id`, every `links` entry in oth
 points to it, its key in `.layout.json`, and the section index. Renaming a detail doc changes its file
 name and the docs block; its `title` stays as it is.
 
-Paths written by hand in Markdown bodies are not updated by a rename.
+Text written by hand in Markdown bodies is not updated by a rename or a delete.
 
-Deleting a section deletes its whole folder and its key in `.layout.json`. Links to it in other sections stay in their files and are
-reported as problems until someone removes or redirects them.
+Deleting a section deletes its whole folder, every `links` entry in other sections that points to it,
+its key in `.layout.json`, and its line in the section index. If one of those entries can't be removed,
+for example because the folder name of the other section breaks the naming rules, nothing is deleted.

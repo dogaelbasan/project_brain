@@ -459,9 +459,41 @@ impl Brain {
         self.sync_index()
     }
 
-    /// Deletes a section folder with everything in it. Links to it in other sections stay.
+    /// Deletes a section folder with everything in it, and every link to it in other sections.
     pub fn delete_section(&self, id: &str) -> Result<()> {
         let dir = self.section_dir(id)?;
+        if !dir.is_dir() {
+            return Err(Error::NotFound(format!("Section \"{id}\"")));
+        }
+
+        // Work out every change before making the first one.
+        let mut changes = Vec::new();
+        for section in self.snapshot()?.sections.iter().filter(|s| s.id != id) {
+            // From the last to the first, because removing a link moves the ones after it.
+            let links = section.links.iter().rev();
+            let edits: Vec<Edit> = links
+                .filter(|l| l.to.as_deref() == Some(id))
+                .map(|l| Edit::RemoveLink(l.index))
+                .collect();
+            if edits.is_empty() {
+                continue;
+            }
+            let file = section_ref(&section.id);
+            let text = self
+                .read_text(&file)
+                .and_then(|text| frontmatter::edit(&text, &edits))
+                .map_err(|e| {
+                    Error::Invalid(format!(
+                        "The link from section \"{}\" can't be removed, so nothing was deleted: {e}",
+                        section.id
+                    ))
+                })?;
+            changes.push((file, text));
+        }
+
+        for (file, text) in &changes {
+            self.write_text(file, text)?;
+        }
         fs::remove_dir_all(dir).map_err(|e| io_error(&format!("Section \"{id}\""), e))?;
         self.update_layout(false, |positions| {
             positions.remove(id);

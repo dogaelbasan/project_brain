@@ -503,8 +503,48 @@ fn sections_can_be_created_and_deleted() {
     assert!(p.brain.snapshot().unwrap().positions.is_empty());
     assert_eq!(p.read("BRAIN.md"), brain);
 
+    assert!(matches!(
+        p.brain.delete_section("ghost"),
+        Err(Error::NotFound(_))
+    ));
+}
+
+#[test]
+fn deleting_a_section_removes_every_link_to_it() {
+    let p = Project::new();
+    p.brain
+        .create_section("web", "Web", "Serves pages.")
+        .unwrap();
+    let text = |links: &str| {
+        p.read("sections/auth/SECTION.md")
+            .replace("  - to: db\n    label: reads users\n", links)
+    };
+    let before = text(
+        "  - to: db\n    label: reads users\n  # the site\n  - { to: web, label: \"serves\" } # keep\n  - to: db\n",
+    );
+    let after = text("  # the site\n  - { to: web, label: \"serves\" } # keep\n");
+    p.write("sections/auth/SECTION.md", &before);
+    p.brain.add_link("web", "db", None).unwrap();
+
     p.brain.delete_section("db").unwrap();
-    assert_eq!(p.issues(), ["auth#0: BrokenLink"]);
+
+    assert!(!p.path("sections/db").exists());
+    assert_eq!(p.read("sections/auth/SECTION.md"), after);
+    p.assert_clean();
+}
+
+#[test]
+fn a_section_is_not_deleted_if_a_link_to_it_would_stay() {
+    let p = Project::new();
+    let auth = p.read("sections/auth/SECTION.md");
+    p.write(
+        "sections/Bad_Name/SECTION.md",
+        "---\nid: Bad_Name\ntitle: B\nsummary: S\nlinks: [{to: db}]\n---\n",
+    );
+    let error = p.brain.delete_section("db").unwrap_err().to_string();
+    assert!(error.contains("Bad_Name"), "{error}");
+    assert!(p.path("sections/db/SECTION.md").exists());
+    assert_eq!(p.read("sections/auth/SECTION.md"), auth);
 }
 
 #[test]

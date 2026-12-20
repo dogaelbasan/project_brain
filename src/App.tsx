@@ -107,14 +107,17 @@ export default function App() {
           },
         }),
       deleteSection: ({ id, title }) => {
-        const incoming =
-          snapshot?.sections.filter((s) => s.id !== id && s.links.some((l) => l.to === id)) ?? [];
-        const names = incoming.map((s) => s.title ?? s.id).join(", ");
+        const incoming = (snapshot?.sections ?? []).flatMap((s) =>
+          s.links
+            .filter((l) => s.id !== id && l.to === id)
+            .map((l) => (s.title ?? s.id) + (l.label ? `: ${l.label}` : "")),
+        );
         ask({
           title: `Delete ${title ?? id}?`,
           message:
             `This deletes the folder sections/${id} and everything in it. It can't be undone here.` +
-            (names && ` Links from ${names} will stay and show a warning.`),
+            (incoming.length > 0 ? " These links from other sections are removed too:" : ""),
+          items: incoming,
           submit: "Delete section",
           danger: true,
           onSubmit: async () => {

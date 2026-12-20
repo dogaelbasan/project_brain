@@ -14,6 +14,8 @@ export interface Field {
 export interface DialogSpec {
   title: string;
   message?: string;
+  /** A list below the message. */
+  items?: string[];
   fields?: Field[];
   submit: string;
   danger?: boolean;
@@ -67,6 +69,13 @@ export function FormDialog({ spec, onClose }: { spec: DialogSpec; onClose: () =>
       <form onSubmit={submit}>
         <h2>{spec.title}</h2>
         {spec.message && <p>{spec.message}</p>}
+        {spec.items && spec.items.length > 0 && (
+          <ul>
+            {spec.items.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        )}
         {spec.fields?.map((field, i) => {
           const props = {
             value: values[field.name],
