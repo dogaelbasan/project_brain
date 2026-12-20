@@ -33,7 +33,7 @@ screenshot.
 
 ## Quick start
 
-With the app ([built from source](#build-from-source)):
+With the app ([installed](#install) or [built from source](#build-from-source)):
 
 1. Press **New project** and choose the root folder of your project. The app copies `BRAIN_SETUP.md` into it.
 2. Tell your coding agent the sentence that the app shows.
@@ -59,9 +59,58 @@ The app opens on a home screen with all your projects. In a project, you can:
 - **reload** the folder after an agent has changed it;
 - **repair** the generated lists of sections and docs if they are out of date.
 
+## Install
+
+Download the installer for your system from the
+[Releases](https://github.com/dogaelbasan/project_brain/releases) page:
+
+- **macOS with Apple Silicon:** the file ending in `_aarch64.dmg`
+- **macOS with an Intel processor:** the file ending in `_x64.dmg`
+- **Windows:** the file ending in `_x64-setup.exe`, or the `.msi` file
+- **Linux:** the `.AppImage`, `.deb` or `.rpm` file
+
+**The builds are not signed.** They don't come from a developer that Apple or Microsoft has verified, so macOS
+and Windows warn you when you open the app for the first time. Open it anyway only if you downloaded it
+from the Releases page of this repository.
+
+**The Windows and Linux builds have not been tested by hand.** They are built automatically, but nobody has run
+them yet. Please [report](https://github.com/dogaelbasan/project_brain/issues) what you find.
+
+### macOS
+
+Open the `.dmg` and drag project_brain into Applications. Then open the app. macOS shows a warning and doesn't
+open it. Close the warning, and then follow Apple's guide
+[Open a Mac app from an unknown developer](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac):
+
+1. Choose Apple menu > **System Settings**, then click **Privacy & Security** in the sidebar.
+2. Go to **Security**, then click **Open Anyway**. The button is there for about an hour after you tried to open
+   the app.
+3. Enter your login password, then click **OK**. If macOS asks again, click **Open**.
+
+macOS remembers this, and the app opens normally from then on. Apple explains the warning in
+[Safely open apps on your Mac](https://support.apple.com/en-us/102445).
+
+### Windows
+
+Run the installer. Microsoft Defender SmartScreen shows "Windows protected your PC". Click **More info**, then
+**Run anyway**. Microsoft describes this warning for unsigned apps in
+[SmartScreen reputation for Windows app developers](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation).
+
+If there is no **Run anyway** button, you can't open the app this way. According to the same page, Smart App
+Control on Windows 11 may block unsigned files, and an organisation's policy can turn off the choice to continue.
+
+### Linux
+
+Install the `.deb` or `.rpm` with your package manager, or make the `.AppImage` executable and run it:
+
+```sh
+chmod +x project_brain_*.AppImage
+./project_brain_*.AppImage
+```
+
 ## Build from source
 
-There are no installers yet. You need:
+You need:
 
 - [Node.js](https://nodejs.org) 20.19 or later in the 20 line, 22.13 or later in the 22 line, or 24 or later;
 - [Rust](https://rustup.rs), stable, 1.94 or later;
@@ -77,10 +126,10 @@ npm run tauri build    # build the app for your operating system, into target/re
 
 ## Status
 
-This is an early version, 0.1.0, without a release.
+This is an early version, 0.1.0.
 
-- **The app has been run and tested only on macOS with Apple Silicon.** Tauri also supports Windows and Linux, so it
-  may work there, but nobody has tried it.
+- **The app has been run and tested only on macOS with Apple Silicon.** The release workflow also builds it for
+  Intel Macs, Windows and Linux, but nobody has tried those builds yet.
 - **The setup prompt has been tested only with Claude agents,** on this repository and two small Rust libraries.
   It contains nothing specific to Claude, but how well other agents follow it is unknown.
 - The format may still change before version 1.0.
