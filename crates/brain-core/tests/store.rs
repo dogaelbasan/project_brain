@@ -540,6 +540,10 @@ fn sections_can_be_created_and_deleted() {
         .create_section("web", "Web: UI", "Serves pages.")
         .unwrap();
     p.assert_clean();
+    assert!(p.read("sections/web/SECTION.md").ends_with(
+        "---\n\n## What it does\n\n## Tech\n\n## How it works\n\n## Key files\n\n## Connections\n\n\
+         <!-- brain:docs:start -->\n_No detail docs yet._\n<!-- brain:docs:end -->\n"
+    ));
     assert!(matches!(
         p.brain.create_section("web", "W", "S"),
         Err(Error::AlreadyExists(_))

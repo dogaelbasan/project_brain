@@ -94,8 +94,8 @@ The body has these parts, in this order, followed by the generated [docs block](
 Anything deeper goes into detail docs. Together, the parts must tell an agent everything it needs to work
 in this area. A part with nothing to list keeps its heading and says so.
 
-This is a standard for the authors of a brain. The app doesn't enforce it, and a section created in
-the app starts with an empty body.
+This is a standard for the authors of a brain. A section created in the app starts with these headings,
+but the app doesn't enforce them.
 
 ```markdown
 ---

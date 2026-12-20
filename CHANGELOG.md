@@ -17,8 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   each section as tags.
 - Reading sections and detail docs in a side panel, with links between them.
 - Editing files as text with a preview, or only their title, summary, technologies and paths in a form.
-- Creating, renaming and deleting sections and detail docs. Links to a renamed section follow it, and links to a
-  deleted one are removed with it.
+- Creating, renaming and deleting sections and detail docs. A new section starts with the
+  five standard parts. Links to a renamed section follow it, and links to a deleted one are removed with it.
 - Drawing, labelling and removing links in the diagram, and arranging sections by dragging them.
 - Warnings for problems in the files, and a Repair button for generated lists.
 - Protection against lost work: the app asks before it discards unsaved changes, also when the window is

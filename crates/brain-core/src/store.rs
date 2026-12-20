@@ -23,6 +23,20 @@ const SECTION_FILE: &str = "SECTION.md";
 const LAYOUT_FILE: &str = ".layout.json";
 const SECTIONS_DIR: &str = "sections";
 
+/// The body of a new section above its docs block. Matches the headings in docs/FORMAT.md.
+const SECTION_BODY: &str = "\
+## What it does
+
+## Tech
+
+## How it works
+
+## Key files
+
+## Connections
+
+";
+
 /// The text of a new BRAIN.md around the index. Matches the template in BRAIN_SETUP.md.
 const STARTER: &str = "\
 # Project brain
@@ -422,8 +436,8 @@ impl Brain {
         let template = "---\nid: x\ntitle: x\nsummary: x\nlinks: []\n---\n\n";
         // Through the editor, because an id like 404 needs quotes to stay text.
         let template = frontmatter::edit(template, &[Edit::Set("id", id.to_string())])?;
-        let docs = DOCS.render(&DOCS.lines(&[]), "\n");
-        let text = new_file(&template, title, summary, &docs)?;
+        let body = SECTION_BODY.to_string() + &DOCS.render(&DOCS.lines(&[]), "\n");
+        let text = new_file(&template, title, summary, &body)?;
         fs::create_dir_all(self.resolve(&[SECTIONS_DIR])?)
             .map_err(|e| io_error(SECTIONS_DIR, e))?;
         fs::create_dir(&dir).map_err(|e| match e.kind() {

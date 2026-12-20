@@ -44,6 +44,7 @@ touches anything outside the `project_brain` folder, and updates the lists and l
 
 ### What a change also updates
 
+- `create_section` starts a section with the five standard headings and an empty docs list.
 - Creating, renaming or deleting a section updates the index in `BRAIN.md`. Doing so with a doc updates the
   docs list in its section. Saving a new title or summary updates the list that shows it.
 - `rename_section` also changes the `id`, every link to the section and its saved position.
