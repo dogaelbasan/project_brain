@@ -1,17 +1,24 @@
 ---
 id: "build-and-test"
 title: "Build and test"
-summary: "Required tools, the commands to develop, test and package the app, where build output goes, and what the tests cover."
+summary: "Required tools, the commands to develop, check and package the app, where build output goes, what the tests cover, and the manual CI workflow."
 tech:
   - "npm"
   - "Cargo"
   - "Vite"
   - "Tauri CLI"
+  - "ESLint"
+  - "Prettier"
+  - "GitHub Actions"
 paths:
   - "package.json"
   - "Cargo.toml"
   - "vite.config.ts"
   - "tsconfig.json"
+  - "tsconfig.node.json"
+  - "eslint.config.js"
+  - ".prettierrc.json"
+  - ".github/workflows/ci.yml"
   - "index.html"
   - "crates/brain-core/tests/"
 links:
@@ -23,7 +30,7 @@ links:
 
 Covers everything between a fresh copy of the repository and a running app: installing, starting the app while
 developing, running the checks, and building the app for your own computer. There are no installers to
-download and there is no CI configuration. The app has been tested only on macOS with Apple Silicon.
+download. The app has been tested only on macOS with Apple Silicon.
 
 ## Tech
 
@@ -31,6 +38,8 @@ download and there is no CI configuration. The app has been tested only on macOS
 - **Cargo**: builds and tests the Rust workspace, `crates/brain-core` and `src-tauri`.
 - **Vite**: serves the frontend during development and bundles it for a release.
 - **Tauri CLI** (`@tauri-apps/cli`): starts both sides together and packages the app.
+- **ESLint** and **Prettier**: lint and format the frontend. Clippy and rustfmt do this for Rust.
+- **GitHub Actions**: runs all checks on macOS, Windows and Linux when someone starts the workflow.
 
 ## How it works
 
@@ -43,8 +52,10 @@ download and there is no CI configuration. The app has been tested only on macOS
 | `npm run tauri dev`                      | Starts Vite and the app in development mode.            |
 | `npm run tauri build`                    | Builds the frontend and packages the app for this OS.   |
 | `npm run build`                          | Type-checks with `tsc` and builds the frontend.         |
+| `npm run lint`, `npm run format:check`   | Check the frontend with ESLint and Prettier.            |
 | `cargo test --workspace`                 | Runs all Rust tests.                                    |
 | `cargo clippy --workspace --all-targets` | Lints the Rust code.                                    |
+| `cargo fmt --check`                      | Checks the format of the Rust code.                     |
 
 3. In development, Tauri runs `npm run dev` and loads the page from port 1420. Vite is set to fail if that port is
    taken (`strictPort`), because Tauri expects exactly this one. Vite doesn't watch the Rust folders or
@@ -66,12 +77,21 @@ download and there is no CI configuration. The app has been tested only on macOS
 
 There are no tests for the frontend or the Tauri commands.
 
+### CI
+
+`.github/workflows/ci.yml` runs the same checks on three systems. It starts only by hand (`workflow_dispatch`),
+because the repository is still private. Prettier skips Markdown, which is wrapped by hand, and `.gitattributes`
+keeps line endings the same on Windows, where the format check would fail otherwise.
+
 ## Key files
 
 - `package.json`: frontend packages and scripts.
 - `Cargo.toml`: the Rust workspace.
 - `vite.config.ts`: the development server and its port.
 - `src-tauri/tauri.conf.json`: connects both builds.
+- `eslint.config.js` and `.prettierrc.json`: rules for the frontend code.
+- `.github/workflows/ci.yml`: the checks that run on all three systems.
+- `CONTRIBUTING.md`: the same checks for people, and the rules for commits.
 - `crates/brain-core/tests/store.rs`: the main test suite.
 
 ## Connections
