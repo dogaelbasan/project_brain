@@ -50,7 +50,9 @@ export function MarkdownView({ text, file, snapshot, onOpen }: Props) {
               </a>
             );
           },
-          img: ({ alt, src }) => <span title={String(src ?? "")}>[image: {alt || "untitled"}]</span>,
+          img: ({ alt, src }) => (
+            <span title={String(src ?? "")}>[image: {alt || "untitled"}]</span>
+          ),
         }}
       >
         {text}

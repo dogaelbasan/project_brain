@@ -292,12 +292,7 @@ export default function App() {
             )}
           </div>
           {open && (
-            <Panel
-              file={open.file}
-              editing={open.editing}
-              snapshot={snapshot}
-              actions={actions}
-            />
+            <Panel file={open.file} editing={open.editing} snapshot={snapshot} actions={actions} />
           )}
         </div>
       )}

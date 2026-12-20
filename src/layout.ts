@@ -33,9 +33,7 @@ export function countFittingTags(tech: string[]): number {
 }
 
 function overlaps(a: Position, b: Position) {
-  return (
-    Math.abs(a.x - b.x) < NODE_WIDTH + GAP && Math.abs(a.y - b.y) < NODE_HEIGHT + GAP
-  );
+  return Math.abs(a.x - b.x) < NODE_WIDTH + GAP && Math.abs(a.y - b.y) < NODE_HEIGHT + GAP;
 }
 
 /** Saved positions, plus an automatic one for every section that has none. */
