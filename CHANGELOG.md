@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- The `project_brain` file format, version 1, defined in `docs/FORMAT.md`: a `BRAIN.md`, one folder per section,
+  optional detail docs, links between sections, and generated lists.
+- `BRAIN_SETUP.md`, a prompt that a coding agent follows to create or update a `project_brain/` folder.
+- A standard for the content of sections: `tech` and `paths` in the frontmatter, and five parts in the body.
+- A desktop app that shows a `project_brain/` folder as a diagram of linked sections, with the technologies of
+  each section as tags.
+- Reading sections and detail docs in a side panel, with links between them.
+- Editing files as text with a preview, or only their title, summary, technologies and paths in a form.
+- Creating, renaming and deleting sections and detail docs. Links to a renamed section follow it, and links to a
+  deleted one are removed with it.
+- Drawing, labelling and removing links in the diagram, and arranging sections by dragging them.
+- Warnings for problems in the files, and a Repair button for generated lists.
+- Protection against lost work: the app asks before it discards unsaved changes, also when the window is
+  closed, and before it overwrites a file that has changed on disk.
+- A list of recent projects.
+- This repository's own `project_brain/` folder as an example.
+
+[Unreleased]: https://github.com/dogaelbasan/project_brain/commits/main
