@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
 ### Added
 
 - The `project_brain` file format, version 1, defined in `docs/FORMAT.md`: a `BRAIN.md`, one folder per section,
@@ -36,4 +38,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `THIRD_PARTY_NOTICES.md` with the licenses of the npm packages and Rust crates in the app, included in the
   installers.
 
-[Unreleased]: https://github.com/dogaelbasan/project_brain/commits/main
+[Unreleased]: https://github.com/dogaelbasan/project_brain/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/dogaelbasan/project_brain/releases/tag/v0.1.0
