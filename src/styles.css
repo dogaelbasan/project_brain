@@ -109,16 +109,71 @@ code,
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 6px;
+  padding: 8px 12px 8px 8px;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 
-.toolbar strong {
-  margin-right: 8px;
+.toolbar-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* One outlined group, with the rounded corners and line color of the cards on the home screen. */
+.toolbar-actions {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.toolbar-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 0;
+}
+
+.toolbar-actions button + button {
+  border-left: 1px solid var(--line);
+}
+
+.toolbar-actions button:hover:not(:disabled) {
+  background: var(--canvas);
+  border-color: var(--line);
+}
+
+.toolbar-actions button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A quiet button that shows its outline only on hover, like the remove buttons on the home screen. */
+.icon-button {
+  padding: 5px;
+  color: var(--muted);
+  border-color: transparent;
+}
+
+.icon-button:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--canvas);
+  border-color: var(--line);
+}
+
+.icon-button svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .spacer {

@@ -243,17 +243,28 @@ export default function App() {
     <div className="app">
       {project && (
         <nav className="toolbar">
-          <button onClick={() => guard(() => show(null))}>← Home</button>
-          <strong title={project.path}>{project.name}</strong>
+          <button
+            className="icon-button"
+            onClick={() => guard(() => show(null))}
+            aria-label="Back to projects"
+            title="Back to projects"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M19 12H5M11 6l-6 6 6 6" />
+            </svg>
+          </button>
+          <h1 className="toolbar-title" title={project.path}>
+            {project.name}
+          </h1>
           {snapshot && (
-            <>
+            <div className="toolbar-actions">
               <button onClick={() => actions.open({ kind: "brain" })}>
                 BRAIN.md <WarningBadge count={snapshot.brain.issues.length} />
               </button>
               <button onClick={createSection}>New section</button>
               {/* An editor with unsaved changes keeps them. */}
               <button onClick={() => report(change(api.reload))}>Reload</button>
-            </>
+            </div>
           )}
         </nav>
       )}
