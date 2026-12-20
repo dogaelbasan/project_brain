@@ -27,8 +27,7 @@ npm install
 npm run tauri dev
 ```
 
-Changes in `src` appear in the running app right away. Changes in the Rust code rebuild and restart it, and
-unsaved edits in the app are lost.
+Changes in the Rust code rebuild and restart the running app, and unsaved edits in it are lost.
 
 | Path                | Contents                                                                |
 | ------------------- | ----------------------------------------------------------------------- |
