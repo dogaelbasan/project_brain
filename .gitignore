@@ -1,8 +1,22 @@
+# Dependencies and build output
 node_modules
 dist
 target
+*.tsbuildinfo
+
+# Local files
 *.local
 *.log
-.DS_Store
+.env
+.env.*
+
+# Editors
 .idea
 .vscode
+*.swp
+*~
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
