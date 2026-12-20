@@ -79,8 +79,8 @@ There are no tests for the frontend or the Tauri commands.
 
 ### CI
 
-`.github/workflows/ci.yml` runs the same checks on three systems. It starts only by hand (`workflow_dispatch`),
-because the repository is still private. Prettier skips Markdown, which is wrapped by hand, and `.gitattributes`
+`.github/workflows/ci.yml` runs the same checks on three systems. For now, it starts only by hand
+(`workflow_dispatch`). Prettier skips Markdown, which is wrapped by hand, and `.gitattributes`
 keeps line endings the same on Windows, where the format check would fail otherwise.
 
 ## Key files
