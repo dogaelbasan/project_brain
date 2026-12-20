@@ -66,11 +66,14 @@ export interface Project {
   name: string;
   path: string;
   snapshot: Snapshot | null;
+  /** Whether BRAIN_SETUP.md is in the project. `null` if the project has a brain. */
+  setup: "missing" | "current" | "different" | null;
 }
 
-export interface RecentProject {
+export interface SavedProject {
   name: string;
   path: string;
+  missing: boolean;
 }
 
 export type FileRef =
@@ -108,9 +111,14 @@ export function toApiError(error: unknown): ApiError {
 }
 
 export const api = {
-  recentProjects: () => invoke<RecentProject[]>("recent_projects"),
-  pickProject: () => invoke<Project | null>("pick_project"),
-  openRecent: (path: string) => invoke<Project>("open_recent", { path }),
+  savedProjects: () => invoke<SavedProject[]>("saved_projects"),
+  /** `null` if the project has no brain yet. */
+  countSections: (path: string) => invoke<number | null>("count_sections", { path }),
+  removeProject: (path: string) => invoke<void>("remove_project", { path }),
+  /** Shows the folder picker. `null` if the user cancels it. */
+  newProject: () => invoke<Project | null>("new_project"),
+  openProject: (path: string) => invoke<Project>("open_project", { path }),
+  replaceSetupFile: () => invoke<Project>("replace_setup_file"),
   reload: () => invoke<Project>("reload"),
 
   readFile: (file: FileRef) => invoke<FileView>("read_file", { file }),

@@ -3,9 +3,10 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { api, toApiError, type FileRef, type Project, type Section } from "./api";
 import { Diagram } from "./components/Diagram";
 import { FormDialog, type DialogSpec, type Field } from "./components/FormDialog";
+import { Home } from "./components/Home";
 import { WarningBadge } from "./components/Issues";
 import { Panel, type EditMode, type PanelActions } from "./components/Panel";
-import { NoBrain, Start } from "./components/Start";
+import { Setup } from "./components/Setup";
 
 const NAME_HINT = "Lowercase letters and digits, separated by single hyphens.";
 const SUMMARY_HINT = "One sentence that tells an agent whether to open this file.";
@@ -74,20 +75,33 @@ export default function App() {
     action.catch((e) => setError(toApiError(e).message));
   }, []);
 
-  const openProject = useCallback(
-    (load: () => Promise<Project | null>) =>
-      guard(() =>
-        report(
-          load().then((loaded) => {
-            if (!loaded) return;
-            setProject(loaded);
-            setOpen(null);
-            setError(null);
-          }),
-        ),
-      ),
-    [guard, report],
-  );
+  const show = (loaded: Project | null) => {
+    setProject(loaded);
+    setOpen(null);
+    setError(null);
+  };
+
+  const newProject = async () => {
+    const loaded = await api.newProject();
+    if (!loaded) return;
+    show(loaded);
+    if (loaded.setup !== "different") return;
+    ask({
+      title: "Replace BRAIN_SETUP.md?",
+      message:
+        "This folder already has a file with that name, and it is not the same as the one that comes with the app. Replacing it can't be undone here.",
+      submit: "Replace file",
+      danger: true,
+      onSubmit: async () => setProject(await api.replaceSetupFile()),
+    });
+  };
+
+  /** Looks for a brain again. The diagram replaces the setup screen as soon as there is one. */
+  const checkAgain = () => {
+    const reload = change(api.reload);
+    report(reload);
+    return reload;
+  };
 
   const snapshot = project?.snapshot ?? null;
 
@@ -229,6 +243,7 @@ export default function App() {
     <div className="app">
       {project && (
         <nav className="toolbar">
+          <button onClick={() => guard(() => show(null))}>← Home</button>
           <strong title={project.path}>{project.name}</strong>
           {snapshot && (
             <>
@@ -236,23 +251,10 @@ export default function App() {
                 BRAIN.md <WarningBadge count={snapshot.brain.issues.length} />
               </button>
               <button onClick={createSection}>New section</button>
+              {/* An editor with unsaved changes keeps them. */}
+              <button onClick={() => report(change(api.reload))}>Reload</button>
             </>
           )}
-          {/* An editor with unsaved changes keeps them. */}
-          <button onClick={() => report(change(api.reload))}>Reload</button>
-          <span className="spacer" />
-          <button onClick={() => openProject(api.pickProject)}>Open…</button>
-          <button
-            onClick={() =>
-              guard(() => {
-                setProject(null);
-                setOpen(null);
-                setError(null);
-              })
-            }
-          >
-            Recent projects
-          </button>
         </nav>
       )}
 
@@ -269,12 +271,13 @@ export default function App() {
       ))}
 
       {!project && (
-        <Start
-          onPick={() => openProject(api.pickProject)}
-          onOpenRecent={(path) => openProject(() => api.openRecent(path))}
+        <Home
+          onNew={() => report(newProject())}
+          onOpen={(path) => report(api.openProject(path).then(show))}
+          report={report}
         />
       )}
-      {project && !snapshot && <NoBrain name={project.name} />}
+      {project && !snapshot && <Setup project={project} onCheck={checkAgain} />}
       {project && snapshot && (
         <div className="workspace">
           <div className="diagram">
