@@ -6,6 +6,7 @@
 
 Explains a codebase to AI coding agents as linked Markdown files, and shows them as an editable diagram.
 
+[![CI](https://github.com/dogaelbasan/project_brain/actions/workflows/ci.yml/badge.svg)](https://github.com/dogaelbasan/project_brain/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ![The app showing this repository's own brain: seven sections with their summaries and technologies, connected by labelled links](docs/images/diagram.png)
