@@ -1,74 +1,95 @@
 # project_brain
 
-project_brain turns a software project into a small, linked set of Markdown files that AI coding
-agents can read piece by piece, or in full to understand the whole project. It has two parts:
+Explains a codebase to AI coding agents as linked Markdown files, and shows them as an editable diagram.
 
-- **A file format.** A `project_brain/` folder inside your own project, with an entry file, one folder
-  per section and links between sections. See [docs/FORMAT.md](docs/FORMAT.md).
-- **A desktop app.** It shows that folder as a diagram of linked sections and lets you read and edit
-  it. Everything stays on your computer.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-The app does not contain or call any AI model. Your own coding agent writes the content, following
-[BRAIN_SETUP.md](BRAIN_SETUP.md).
+![The app showing this repository's own brain: seven sections with their summaries and technologies, connected by labelled links](docs/images/diagram.png)
 
-## Create a brain for your project
+## What problem it solves
+
+A coding agent that is new to a project has to explore it, and it starts over in every session. That takes time,
+and what it misses can lead to wrong changes. A long instructions file doesn't scale: the agent has to read all of
+it, even for a small task, and nobody else enjoys reading it either.
+
+project_brain splits that knowledge into small files, one for each thing the product does. An agent reads a
+short index, opens only the sections it needs and follows links to related ones. You get the same picture as a
+diagram, and can correct it.
+
+## How it works
+
+- **The format:** a `project_brain/` folder in your project, made of plain Markdown with a little YAML. `BRAIN.md` is
+  the entry point. Each section says what it does, which technologies it uses, how it works, where the code is, and
+  how it relates to other sections. The rules are in [docs/FORMAT.md](docs/FORMAT.md).
+- **The setup prompt:** your own coding agent writes the content by following [BRAIN_SETUP.md](BRAIN_SETUP.md). It
+  explores the code, writes the files, checks them and adds a pointer to your `AGENTS.md` or `CLAUDE.md`, so that
+  later sessions find the brain.
+- **The app:** a desktop app that shows the folder as a diagram of linked sections and lets you read and edit it. It
+  warns about problems such as broken links. It doesn't contain or call an AI model, and everything stays on
+  your computer.
+
+This repository has its own [project_brain](project_brain/BRAIN.md) folder as an example. It is the one in the
+screenshot.
+
+## Quick start
+
+You don't need the app to create or use a brain.
 
 1. Copy [BRAIN_SETUP.md](BRAIN_SETUP.md) into the root folder of your project.
-2. Tell your agent (Claude Code, Cursor, Codex or another one): "Read BRAIN_SETUP.md and follow it."
+2. Tell your coding agent: "Read BRAIN_SETUP.md and follow it."
 3. Review what it wrote, in the app or in any editor, and commit the `project_brain/` folder.
 
-The agent also adds a pointer to your `AGENTS.md` or `CLAUDE.md`, so that later sessions find the
-brain. You can delete `BRAIN_SETUP.md` from your project afterwards.
+You can delete `BRAIN_SETUP.md` from your project afterwards. To look at the result as a diagram, build the app
+and open the root folder of your project, the one that contains `project_brain/`.
 
-This repository has its own [project_brain](project_brain/BRAIN.md) folder as an example.
+In the app, you can:
 
-## Run the app
+- **arrange** sections by dragging them. Positions are saved in `project_brain/.layout.json`;
+- **read** a section by clicking it, with its technologies, code paths, detail docs and links;
+- **link** sections by dragging from the circle on the right edge of one to another. Click a line to change its
+  label or remove it;
+- **edit** the title, summary, technologies and paths in a form, or the whole file with a preview. If a file
+  changed on disk in the meantime, the app asks before it overwrites anything;
+- **reload** the folder after an agent has changed it;
+- **repair** the generated lists of sections and docs if they are out of date.
 
-> **Tested only on macOS (Apple Silicon).** Version 1 has been run and tested on that platform and no
-> other. Tauri also supports Windows and Linux, so the app may work there, but nobody has tried it.
+## Build from source
 
-There are no installers yet, so you build the app from source. You need:
+There are no installers yet. You need:
 
-- [Node.js](https://nodejs.org) 20.19 or later in the 20 line, or 22.12 or later;
+- [Node.js](https://nodejs.org) 20.19 or later in the 20 line, 22.13 or later in the 22 line, or 24 or later;
 - [Rust](https://rustup.rs), stable, 1.94 or later;
 - the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your operating system.
 
 ```sh
+git clone https://github.com/dogaelbasan/project_brain.git
+cd project_brain
 npm install
 npm run tauri dev      # run in development mode
 npm run tauri build    # build the app for your operating system, into target/release/bundle
 ```
 
-## Use the app
+## Status
 
-Open the root folder of a project, the one that contains `project_brain/`.
+This is an early version, 0.1.0, without a release.
 
-- **Diagram:** each section shows its summary and the technologies it uses. Drag sections to arrange
-  them. Positions are saved in `project_brain/.layout.json`.
-- **Read:** click a section to see its technologies, code paths, overview, detail docs and links.
-- **Link:** drag from the circle on the right edge of a section to another section. Click a line to
-  change its label or remove it.
-- **Edit:** change the title, summary, technologies and paths, or the whole file with a preview. If the
-  file changed on disk in the meantime, the app asks before it overwrites anything.
-- **Reload:** reads the folder again after an agent has changed it.
+- **The app has been run and tested only on macOS with Apple Silicon.** Tauri also supports Windows and Linux, so it
+  may work there, but nobody has tried it.
+- **The setup prompt has been tested only with Claude agents,** on this repository and two small Rust libraries.
+  It contains nothing specific to Claude, but how well other agents follow it is unknown.
+- The format may still change before version 1.0.
 
-Problems in the files, such as broken links or invalid frontmatter, appear as warnings on the item
-they affect. The lists of sections and docs are generated: if one is out of date or has lost its
-markers, the app shows a warning with a **Repair** button.
+[CHANGELOG.md](CHANGELOG.md) lists what exists so far.
 
-## Develop
+The app reads and writes only inside the `project_brain/` folder of the open project. The one exception is its list
+of recent projects, which is stored in the app's own config folder.
 
-| Path                | Contents                                                             |
-| ------------------- | -------------------------------------------------------------------- |
-| `crates/brain-core` | Parsing, validation and all changes to files. Does not depend on Tauri. |
-| `src-tauri`         | The Tauri app: commands for the frontend, and the recent projects list. |
-| `src`               | The React frontend.                                                  |
+## Contributing
 
-```sh
-cargo test --workspace                        # all Rust tests
-cargo clippy --workspace --all-targets
-npm run build                                 # type-check and build the frontend
-```
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains the setup, the checks
+and the commit format. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and report security problems
+[privately](SECURITY.md).
 
-The app reads and writes only inside the `project_brain/` folder of the open project. The one
-exception is its list of recent projects, which is stored in the app's own config folder.
+## License
+
+[MIT](LICENSE)
