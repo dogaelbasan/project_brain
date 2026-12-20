@@ -87,7 +87,7 @@ The body has these parts, in this order, followed by the generated [docs block](
 | ----------------- | ----------------------------------------------------------------------------- |
 | `## What it does` | Plain language, 2 to 4 sentences that a new developer can follow.             |
 | `## Tech`         | Each technology, library or external service used here, and what it is used for. |
-| `## How it works` | The main flow, step by step.                                                  |
+| `## How it works` | The main flow, step by step, and its pitfalls.                                |
 | `## Key files`    | The most important files, with one line about the role of each.               |
 | `## Connections`  | For each section linked in either direction: why this one depends on it, or is used by it. |
 

@@ -55,7 +55,8 @@ in its frontmatter and these parts in its body, with exactly these headings, in 
 1. `## What it does`: 2 to 4 sentences in plain language that a new developer can follow. Say what it is
    good for, not how it is built.
 2. `## Tech`: each technology, library or external service used here, and what it is used for.
-3. `## How it works`: the main flow, step by step, from what triggers it to what comes out.
+3. `## How it works`: the main flow, step by step, from what triggers it to what comes out. Pitfalls go at
+   the end of this part.
 4. `## Key files`: the paths that matter most, with one line about the role of each.
 5. `## Connections`: one line for each section that this one links to or that links to this one, saying
    why this section depends on it or is used by it.
@@ -127,7 +128,7 @@ open only the sections you need. When you change something it describes, update 
 - If `AGENTS.md` exists, add it there. Otherwise, if `CLAUDE.md` exists, add it there. If neither
   exists, create `AGENTS.md` with only this text.
 - If the file already mentions `project_brain/BRAIN.md`, change nothing.
-- Keep the rest of the file as it is.
+- Keep the rest of the file as it is, even where it contradicts the code. Report such places to the user.
 
 Finally, report which sections you created and anything you could not verify. Mention that the user can
 delete their copy of `BRAIN_SETUP.md`, because the project no longer needs it.
