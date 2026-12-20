@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an improvement to the app, the format or the setup prompt.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe what you are trying to do and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried or considered instead?
+  - type: checkboxes
+    id: format
+    attributes:
+      label: File format
+      options:
+        - label: This would change the format in docs/FORMAT.md, so existing project_brain folders may be affected.

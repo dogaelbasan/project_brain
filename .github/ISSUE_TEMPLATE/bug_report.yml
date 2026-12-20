@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in the app, the format or the setup prompt doesn't work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please report security problems privately, as described in [SECURITY.md](https://github.com/dogaelbasan/project_brain/blob/main/SECURITY.md).
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part is affected?
+      options:
+        - The app
+        - The file format (docs/FORMAT.md)
+        - The setup prompt (BRAIN_SETUP.md)
+        - Building from source
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include what you expected instead, and the full text of any error message.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If a file causes the problem, paste the smallest version of it that still does. Remove anything private.
+      placeholder: |
+        1. Open a project with ...
+        2. Click ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: The output of `git rev-parse --short HEAD`.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      description: Name, version and processor. So far, the app has been tested only on macOS with Apple Silicon.
+      placeholder: macOS 26.6, Apple Silicon
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Coding agent
+      description: Only for problems with the setup prompt. Which agent and model followed it?
