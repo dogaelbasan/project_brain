@@ -88,7 +88,7 @@ between loading the version on disk and overwriting it.
 ## Connections
 
 - **Projects and app window**: provides every command this section calls to open, read and change files.
-- **Diagram**: is the home screen inside this interface. `App` passes it the snapshot and handles its actions.
+- **Diagram**: is the main view of an open project. `App` passes it the snapshot and handles its actions.
 - **Reading and validation**: produces the snapshot and the warnings shown here.
 
 <!-- brain:docs:start -->

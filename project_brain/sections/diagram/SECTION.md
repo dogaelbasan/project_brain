@@ -20,8 +20,8 @@ links:
 ## What it does
 
 Shows the whole project on one screen: a box for each section, with its summary and technologies, and an
-arrow for each link. People arrange the boxes by dragging them, and draw new links between them. It is the
-home screen of the app.
+arrow for each link. People arrange the boxes by dragging them, and draw new links between them. It is what
+people see when they open a project that has a brain. The home screen of the app is the list of projects.
 
 ## Tech
 
