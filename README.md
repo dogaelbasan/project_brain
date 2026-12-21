@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/logo.svg" alt="The project_brain logo: four brains on a grid of lines" width="120" height="120">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-white.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/logo.svg">
+    <img src="docs/images/logo.svg" alt="The project_brain logo: four brains on a grid of lines" width="120" height="120">
+  </picture>
 </p>
 
 # project_brain
