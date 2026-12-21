@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Opening a detail doc always starts at its top, no matter how far the section was scrolled.
+- The setup screen no longer mentions a Home button, which is now a back arrow.
 - This repository's own brain no longer calls the diagram the home screen. The home screen is the list of projects.
 
 ## [0.1.0] - 2026-12-21

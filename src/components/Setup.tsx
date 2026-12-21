@@ -24,7 +24,8 @@ export function Setup({ project, onCheck }: { project: Project; onCheck: () => P
       {project.setup === "missing" ? (
         <p>
           The instructions for the agent, <code>BRAIN_SETUP.md</code>, are not in this folder. To
-          copy them there, go to Home and choose the folder again with New project.
+          copy them there, go back to your projects with the arrow at the top left, and choose the
+          folder again with New project.
         </p>
       ) : (
         <>
