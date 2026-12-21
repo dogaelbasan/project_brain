@@ -153,12 +153,13 @@ that verify every frontmatter edit, followed by the pitfalls.
 
 ### Editing
 
-**Edit file** opens the whole Markdown file. Switch between **Write** and **Preview** to check how it will look before
-you save.
+**Edit file** opens the whole Markdown file, including the title, summary, technologies, paths and links at the top:
 
-| Write | Preview |
-| --- | --- |
-| ![File changes in the editor's Write tab, showing the Markdown source with title, summary, technologies, paths and links at the top](docs/images/editor.png) | ![The same file in the editor's Preview tab, showing the formatted headings, technologies and steps](docs/images/editor-preview.png) |
+![File changes in the editor's Write tab, showing the Markdown source with title, summary, technologies, paths and links at the top](docs/images/editor.png)
+
+**Preview** shows how the text will look before you save:
+
+![The same file in the editor's Preview tab, showing the formatted headings, technologies and steps](docs/images/editor-preview.png)
 
 ## Build from source
 
