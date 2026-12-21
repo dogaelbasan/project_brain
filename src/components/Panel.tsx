@@ -92,7 +92,8 @@ export function Panel({ file, editing, snapshot, actions }: Props) {
           onDone={() => actions.setEditing(null)}
         />
       ) : (
-        <div className="panel-body">
+        // The key gives each file its own scroll position, so that it opens at the top.
+        <div className="panel-body" key={JSON.stringify(file)}>
           {usable && (
             <div className="actions">
               {(file.kind !== "brain" || snapshot.brain.exists) && (

@@ -50,7 +50,7 @@ asks before it throws away anything that has not been saved.
    what to tell a coding agent, and looks for the brain again on request. With a project open, the toolbar has a
    back arrow to `Home`, the project name, and the buttons for `BRAIN.md`, New section and Reload.
 2. Clicking a section opens `Panel`. It shows the technologies, paths, warnings, rendered body, docs and links
-   of the section, and reads the file again after every new snapshot.
+   of the section, and reads the file again after every new snapshot. Another file always opens at its top.
 3. `Editor` edits either the whole file or only the values in its frontmatter (title and summary, and for
    sections also tech and paths). It sends the text it started from along as `base`.
 4. Every change goes through `change`, which runs the command and stores the project it returns. The UI never

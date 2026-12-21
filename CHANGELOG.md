@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Opening a detail doc always starts at its top, no matter how far the section was scrolled.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added
