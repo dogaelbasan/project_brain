@@ -15,6 +15,22 @@ Explains a codebase to AI coding agents as linked Markdown files, and shows them
 
 ![The app showing this repository's own brain: seven sections with their summaries and technologies, connected by labelled links](docs/images/diagram.png)
 
+## From overview to detail
+
+- **The diagram is the overview.** It shows which parts a project has and how they depend on each other.
+- **Each section is a full description.** Click one to read what it does, which technologies it uses and what for,
+  how it works step by step, which files matter, and why it connects to other sections.
+- **Detail docs go deeper.** A section can have several, each about one topic.
+
+Take [File changes](project_brain/sections/file-changes/SECTION.md) in this repository's own brain. In the diagram,
+it is a box with a summary and three technologies. Opened, it says that `yaml-edit` is there to change single values
+without losing comments, and lists the steps of a change, including the check that the file hasn't changed on disk.
+Its detail doc [Frontmatter edits](project_brain/sections/file-changes/frontmatter-edits.md) explains how each edit is
+verified, and the pitfalls to know before you add a new kind of edit.
+
+A coding agent reads the same files, so you and the agent work from the same description of the project.
+[A closer look](#a-closer-look) shows this example in the app.
+
 ## What problem it solves
 
 A coding agent that is new to a project has to explore it, and it starts over in every session. That takes time,
@@ -28,8 +44,7 @@ diagram, and can correct it.
 ## How it works
 
 - **The format:** a `project_brain/` folder in your project, made of plain Markdown with a little YAML. `BRAIN.md` is
-  the entry point. Each section says what it does, which technologies it uses, how it works, where the code is, and
-  how it relates to other sections. The rules are in [docs/FORMAT.md](docs/FORMAT.md).
+  the entry point, and each section has its own folder. The rules are in [docs/FORMAT.md](docs/FORMAT.md).
 - **The setup prompt:** your own coding agent writes the content by following [BRAIN_SETUP.md](BRAIN_SETUP.md). It
   explores the code, writes the files, checks them and adds a pointer to your `AGENTS.md` or `CLAUDE.md`, so that
   later sessions find the brain.
@@ -116,6 +131,34 @@ Install the `.deb` or `.rpm` with your package manager, or make the `.AppImage` 
 chmod +x project_brain_*.AppImage
 ./project_brain_*.AppImage
 ```
+
+## A closer look
+
+These screenshots show the File changes section of this repository's own brain.
+
+### A section
+
+Clicking a section opens it next to the diagram. At the top are its summary, its technologies and the code it covers.
+Below that comes the description, under the format's standard headings: What it does, Tech, How it works, Key files
+and Connections. Its detail docs and links are listed at the end.
+
+![The File changes section opened next to the diagram, with its summary, the technologies Rust, yaml-edit and serde-saphyr, four code paths, and the headings What it does, Tech and How it works](docs/images/section.png)
+
+### A detail doc
+
+A detail doc opens in the same place, with a link back to its section. This one describes the three steps
+that verify every frontmatter edit, followed by the pitfalls.
+
+![The detail doc Frontmatter edits, with a link back to File changes, the three steps that verify an edit, and the start of the Pitfalls list](docs/images/detail-doc.png)
+
+### Editing
+
+**Edit file** opens the whole Markdown file. Switch between **Write** and **Preview** to check how it will look before
+you save.
+
+| Write | Preview |
+| --- | --- |
+| ![File changes in the editor's Write tab, showing the Markdown source with title, summary, technologies, paths and links at the top](docs/images/editor.png) | ![The same file in the editor's Preview tab, showing the formatted headings, technologies and steps](docs/images/editor-preview.png) |
 
 ## Build from source
 
